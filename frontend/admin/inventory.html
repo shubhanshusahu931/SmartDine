@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raw Inventory Management – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔥</div>
+        <div>
+          <div class="sidebar-title">SmartDine</div>
+          <div class="sidebar-sub">Restaurant Admin</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/index.html" class="nav-link">📊 Overview</a>
+        <a href="/admin/tables.html" class="nav-link">🪑 Tables & QR Codes</a>
+        <a href="/admin/menu.html" class="nav-link">🍽️ Menu & Dishes</a>
+        <a href="/admin/orders.html" class="nav-link">🧾 Orders & History</a>
+        <a href="/admin/staff.html" class="nav-link">👥 Staff & Roles</a>
+        <a href="/admin/inventory.html" class="nav-link active">📦 Raw Inventory</a>
+        <a href="/admin/analytics.html" class="nav-link">📈 Analytics</a>
+        <a href="/admin/settings.html" class="nav-link">⚙️ Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <span id="nav-user-name" class="user-snippet-name">Admin</span>
+          <span id="nav-user-role" class="user-snippet-role">Manager</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">Exit</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <h2 class="page-title">Inventory & Stock Deduction</h2>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-primary btn-sm" onclick="openAddInventoryModal()">
+            + Add Ingredient
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h4>Raw Material Stocks</h4>
+            <span id="low-stock-alert-pill" class="badge badge-cancelled" style="display: none;">0 Low Stock Items</span>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Ingredient Name</th>
+                  <th>Current Stock</th>
+                  <th>Min Alert Threshold</th>
+                  <th>Unit</th>
+                  <th>Cost / Unit</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Ingredient Modal -->
+  <div id="add-inventory-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4 style="color: #FFFFFF;">Add Raw Ingredient</h4>
+        <button class="modal-close" onclick="closeAddInventoryModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Ingredient Name</label>
+          <input type="text" id="new-inv-name" class="form-control" placeholder="e.g. Sourdough Flour, Olive Oil" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">SKU / Code</label>
+          <input type="text" id="new-inv-sku" class="form-control" placeholder="INV-FLR-01" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Initial Stock</label>
+          <input type="number" step="0.1" id="new-inv-stock" class="form-control" value="10.0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Minimum Stock Alert Level</label>
+          <input type="number" step="0.1" id="new-inv-min" class="form-control" value="3.0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unit of Measure (UOM)</label>
+          <select id="new-inv-unit" class="form-control">
+            <option value="kg">kg (Kilograms)</option>
+            <option value="g">g (Grams)</option>
+            <option value="l">l (Litres)</option>
+            <option value="ml">ml (Millilitres)</option>
+            <option value="pcs">pcs (Pieces/Count)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimated Cost per Unit (₹)</label>
+          <input type="number" step="0.5" id="new-inv-cost" class="form-control" value="120.0" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddInventoryModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddInventory()">Save Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjust Stock Modal -->
+  <div id="adjust-stock-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4 id="adjust-modal-title" style="color: #FFFFFF;">Adjust Stock</h4>
+        <button class="modal-close" onclick="closeAdjustModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Adjustment Quantity (+ to add, - to deduct)</label>
+          <input type="number" step="0.1" id="adjust-qty" class="form-control" placeholder="+10 or -2.5" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason / Transaction Type</label>
+          <select id="adjust-type" class="form-control">
+            <option value="in">Restock Received (+)</option>
+            <option value="waste">Spillage / Waste (-)</option>
+            <option value="adjustment">Manual Audit Adjustment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Audit Notes</label>
+          <input type="text" id="adjust-notes" class="form-control" placeholder="e.g. Weekly vendor delivery" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAdjustModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitStockAdjustment()">Apply Change</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    let inventoryList = [];
+    let activeAdjustItemId = null;
+
+    async function loadInventory() {
+      if (!Auth.requireAuth(["restaurant_admin", "super_admin", "kitchen_staff"])) return;
+      try {
+        inventoryList = await API.get("/api/inventory");
+        renderInventoryTable();
+      } catch (err) {
+        showToast("Error loading inventory: " + err.message, "error");
+      }
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById("inventory-tbody");
+      const lowStockAlert = document.getElementById("low-stock-alert-pill");
+
+      const lowCount = inventoryList.filter(i => i.is_low_stock).length;
+      if (lowCount > 0) {
+        lowStockAlert.style.display = "inline-flex";
+        lowStockAlert.textContent = `${lowCount} Low Stock Alert`;
+      } else {
+        lowStockAlert.style.display = "none";
+      }
+
+      if (inventoryList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No inventory items recorded.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = inventoryList.map(item => `
+        <tr>
+          <td><span style="font-family: monospace; color: var(--text-muted);">${item.sku || 'N/A'}</span></td>
+          <td><b>${item.name}</b></td>
+          <td style="font-weight: 800; font-size: 1.05rem; ${item.is_low_stock ? 'color: var(--danger);' : 'color: var(--success);'}">
+            ${parseFloat(item.current_stock).toFixed(2)} ${item.unit}
+          </td>
+          <td>${parseFloat(item.minimum_stock).toFixed(2)} ${item.unit}</td>
+          <td>${item.unit}</td>
+          <td>₹${parseFloat(item.cost_per_unit).toFixed(2)}</td>
+          <td>
+            <span class="badge ${item.is_low_stock ? 'badge-cancelled' : 'badge-served'}">
+              ${item.is_low_stock ? 'LOW STOCK' : 'HEALTHY'}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick="openAdjustModal(${item.id}, '${item.name}', '${item.unit}')">
+              ± Adjust Stock
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddInventoryModal() {
+      document.getElementById("add-inventory-modal").classList.add("active");
+    }
+    function closeAddInventoryModal() {
+      document.getElementById("add-inventory-modal").classList.remove("active");
+    }
+
+    async function submitAddInventory() {
+      const name = document.getElementById("new-inv-name").value.trim();
+      const sku = document.getElementById("new-inv-sku").value.trim();
+      const stock = parseFloat(document.getElementById("new-inv-stock").value);
+      const minStock = parseFloat(document.getElementById("new-inv-min").value);
+      const unit = document.getElementById("new-inv-unit").value;
+      const cost = parseFloat(document.getElementById("new-inv-cost").value) || 0;
+
+      if (!name || isNaN(stock)) return showToast("Enter valid name and stock", "warning");
+
+      try {
+        await API.post("/api/inventory", {
+          name, sku, current_stock: stock, minimum_stock: minStock, unit, cost_per_unit: cost
+        });
+        showToast("Ingredient added!", "success");
+        closeAddInventoryModal();
+        loadInventory();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function openAdjustModal(itemId, name, unit) {
+      activeAdjustItemId = itemId;
+      document.getElementById("adjust-modal-title").textContent = `Adjust ${name} (${unit})`;
+      document.getElementById("adjust-qty").value = "";
+      document.getElementById("adjust-notes").value = "";
+      document.getElementById("adjust-stock-modal").classList.add("active");
+    }
+    function closeAdjustModal() {
+      document.getElementById("adjust-stock-modal").classList.remove("active");
+      activeAdjustItemId = null;
+    }
+
+    async function submitStockAdjustment() {
+      const qty = parseFloat(document.getElementById("adjust-qty").value);
+      const type = document.getElementById("adjust-type").value;
+      const notes = document.getElementById("adjust-notes").value.trim();
+
+      if (isNaN(qty) || qty === 0) return showToast("Enter a valid adjustment amount", "warning");
+
+      try {
+        await API.post(`/api/inventory/${activeAdjustItemId}/adjust`, {
+          quantity_delta: qty,
+          transaction_type: type,
+          notes: notes
+        });
+        showToast("Stock updated successfully!", "success");
+        closeAdjustModal();
+        loadInventory();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadInventory);
+  </script>
+</body>
+</html>

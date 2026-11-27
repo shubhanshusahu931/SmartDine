@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+backend/.pytest_cache/
+*.db
+*.sqlite3
+
+# Environment
+backend/.env
+.env
+
+# Uploads & Generated files
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/uploads/menu/*
+backend/generated_qr/*
+!backend/generated_qr/.gitkeep
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

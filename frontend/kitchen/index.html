@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDine – Kitchen Display System (KDS)</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/kitchen.css" />
+</head>
+<body class="kitchen-screen">
+  <!-- KDS Top Control Bar -->
+  <header class="kds-header">
+    <div class="kds-brand">
+      <div class="kds-logo">KDS</div>
+      <div>
+        <h3 style="color: #FFFFFF; font-size: 1.15rem;">Kitchen Order Queue</h3>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Real-Time WebSocket Feed</span>
+      </div>
+    </div>
+
+    <div class="kds-live-stats">
+      <div id="kds-active-count" class="kds-stat-pill">0 Active</div>
+      <div id="kds-clock" class="kds-clock">00:00:00</div>
+      <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Ticket Grid -->
+  <main id="kds-tickets-container" class="kds-tickets-container">
+    <!-- Populated dynamically by kitchen.js -->
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/websocket.js"></script>
+  <script src="/js/kitchen.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      KitchenApp.init();
+    });
+  </script>
+</body>
+</html>

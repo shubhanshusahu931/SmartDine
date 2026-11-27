@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Charcoal Flame &amp; Grill — Indiranagar, Bengaluru</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    .nav-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .diet-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      border: 1.5px solid currentColor;
+      position: relative;
+    }
+    .diet-dot::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .diet-veg { color: #22C55E; }
+    .diet-nonveg { color: #EF4444; }
+    .portal-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.75rem;
+    }
+    .dine-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .dine-card:hover {
+      border-color: rgba(255, 102, 51, 0.45);
+      transform: translateY(-2px);
+    }
+    .table-pills-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .table-pill-btn {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .table-pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-muted);
+    }
+    @media (max-width: 820px) {
+      .story-grid { grid-template-columns: 1fr !important; gap: 2rem !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="site-nav">
+        <a href="/" class="brand-logo-wrap">
+          <div class="brand-flame-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="font-serif">The Charcoal Flame &amp; Grill</h1>
+            <span>Indiranagar · Bengaluru</span>
+          </div>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#signature-dishes" class="nav-link">Menu</a></li>
+          <li><a href="#how-it-works" class="nav-link">Dine-In</a></li>
+          <li><a href="#story" class="nav-link">Our Story</a></li>
+          <li><a href="#reviews" class="nav-link">Reviews</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <button type="button" class="btn btn-primary btn-sm nav-icon-btn" onclick="openReservationModal()">
+            Book a Table
+          </button>
+          <a href="/auth/login.html" class="btn btn-secondary btn-sm">
+            Staff Login
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-restaurant">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">
+            Open Daily · 11:30 AM – 11:30 PM
+          </div>
+          <h2 class="hero-title font-serif">
+            Wood-Fired Kitchen &amp; Contemporary Grill.
+          </h2>
+          <p class="hero-lead">
+            Slow-smoked meats, 48-hour fermented sourdough, and seasonal small plates cooked over live hickory embers. Scan your table QR code to order directly or reserve a table for tonight.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg nav-icon-btn" onclick="openQrScannerModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              Scan Table QR Code
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" onclick="openReservationModal()">
+              Reserve a Table
+            </button>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="stat-item">
+              <h3 class="font-serif">4.9 / 5</h3>
+              <p>1,200+ Guest Reviews</p>
+            </div>
+            <div class="stat-item">
+              <h3 class="font-serif">18–22 min</h3>
+              <p>Fresh-Off-Grill Prep</p>
+            </div>
+            <div class="stat-item">
+              <h3 class="font-serif">4 Zones</h3>
+              <p>Indoor · Patio · Rooftop</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-visual-card">
+            <img
+              src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80"
+              alt="Chargrilled dishes at The Charcoal Flame & Grill"
+            />
+            <div class="hero-floating-badge">
+              <div>
+                <div style="font-weight: 600; color: #FFFFFF; font-size: 0.92rem;">Dinner Service Tonight</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Plot 104, 100 Feet Road, Indiranagar</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openReservationModal()">
+                Book Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Dishes -->
+  <section id="signature-dishes" class="specials-section">
+    <div class="container">
+      <div class="section-header-centered">
+        <div class="section-eyebrow">From the Grill</div>
+        <h2 class="section-heading font-serif">Signature Plates</h2>
+        <p class="section-subtext">
+          Prepared to order over seasoned hickory and acacia wood using locally sourced produce.
+        </p>
+      </div>
+
+      <div class="specials-grid">
+        <div class="special-card">
+          <div class="special-img-wrap">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=700&q=80" alt="Wood-Fired Truffle Funghi Pizza" />
+            <div class="special-price-tag">₹580</div>
+          </div>
+          <div class="special-content">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--text-muted);">
+              <span class="diet-dot diet-veg"></span> Vegetarian · Chef's Special
+            </div>
+            <h3 class="special-title font-serif">Wood-Fired Truffle Funghi Pizza</h3>
+            <p class="special-desc">
+              48-hour fermented sourdough crust, San Marzano tomato reduction, roasted shiitake mushrooms, buffalo mozzarella, and white truffle oil.
+            </p>
+            <a href="/customer/menu.html" class="btn btn-secondary btn-block btn-sm dynamic-table1-link">
+              View in Menu
+            </a>
+          </div>
+        </div>
+
+        <div class="special-card">
+          <div class="special-img-wrap">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80" alt="Charcoal Smoked Lamb Chops" />
+            <div class="special-price-tag">₹720</div>
+          </div>
+          <div class="special-content">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--text-muted);">
+              <span class="diet-dot diet-nonveg"></span> Non-Veg · House Favorite
+            </div>
+            <h3 class="special-title font-serif">Charcoal Smoked Lamb Chops</h3>
+            <p class="special-desc">
+              Lamb cutlets marinated with rosemary, garlic confit, and crushed Tellicherry pepper, seared over open charcoal embers.
+            </p>
+            <a href="/customer/menu.html" class="btn btn-secondary btn-block btn-sm dynamic-table1-link">
+              View in Menu
+            </a>
+          </div>
+        </div>
+
+        <div class="special-card">
+          <div class="special-img-wrap">
+            <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=700&q=80" alt="Artisanal Paneer Tikka Angara" />
+            <div class="special-price-tag">₹440</div>
+          </div>
+          <div class="special-content">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--text-muted);">
+              <span class="diet-dot diet-veg"></span> Vegetarian · Tandoor
+            </div>
+            <h3 class="special-title font-serif">Paneer Tikka Angara</h3>
+            <p class="special-desc">
+              House-pressed malai paneer marinated in cold-pressed mustard oil and Kashmiri chilli, finished with charred capsicum and mint chutney.
+            </p>
+            <a href="/customer/menu.html" class="btn btn-secondary btn-block btn-sm dynamic-table1-link">
+              View in Menu
+            </a>
+          </div>
+        </div>
+
+        <div class="special-card">
+          <div class="special-img-wrap">
+            <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=700&q=80" alt="Smoked Orange Craft Mocktail" />
+            <div class="special-price-tag">₹280</div>
+          </div>
+          <div class="special-content">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--text-muted);">
+              Craft Beverage
+            </div>
+            <h3 class="special-title font-serif">Smoked Valencia Orange</h3>
+            <p class="special-desc">
+              Fresh Valencia orange juice, house spiced bitters, toasted cinnamon bark, and rosemary smoke over hand-cut ice.
+            </p>
+            <a href="/customer/menu.html" class="btn btn-secondary btn-block btn-sm dynamic-table1-link">
+              View in Menu
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dine-In & Table Ordering -->
+  <section id="how-it-works" class="workflow-section">
+    <div class="container">
+      <div class="section-header-centered">
+        <div class="section-eyebrow">At Your Table</div>
+        <h2 class="section-heading font-serif">How Table Ordering Works</h2>
+        <p class="section-subtext">
+          Order at your own pace without waiting for menus or the bill.
+        </p>
+      </div>
+
+      <div class="steps-grid" style="margin-bottom: 3.5rem;">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3 class="step-title font-serif">Scan Your Table QR</h3>
+          <p class="step-desc">
+            Scan the QR placard on your table with your phone camera—no app download required.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3 class="step-title font-serif">Customize &amp; Order</h3>
+          <p class="step-desc">
+            Choose portion sizes, spice levels, add-ons, or dietary notes and send your order straight to the kitchen.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3 class="step-title font-serif">Track &amp; Settle</h3>
+          <p class="step-desc">
+            Follow preparation live, request water or assistance in one tap, split the bill, and download your GST receipt.
+          </p>
+        </div>
+      </div>
+
+      <!-- Guest Actions: Scan QR or Book Table -->
+      <div class="portal-split">
+        <div id="customer-demo" class="dine-card">
+          <div>
+            <h3 class="font-serif" style="font-size: 1.45rem; color: #FFFFFF; margin-bottom: 0.5rem;">
+              Seated at a Table?
+            </h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+              Scan the QR code on your table or select your table below to open the live menu, place orders, and settle your bill.
+            </p>
+
+            <div style="margin-top: 1.25rem; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px;">
+              Active Dining Tables
+            </div>
+            <div class="table-pills-container" id="live-table-pills">
+              <a href="/customer/menu.html" class="table-pill-btn dynamic-table1-link">
+                Table 1
+              </a>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" onclick="openQrScannerModal()">
+            Scan Table QR Code
+          </button>
+        </div>
+
+        <div class="dine-card">
+          <div>
+            <h3 class="font-serif" style="font-size: 1.45rem; color: #FFFFFF; margin-bottom: 0.5rem;">
+              Planning a Visit?
+            </h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">
+              Book your table ahead of time for lunch, dinner, or weekend gatherings. Choose between our Main Dining Room, Patio, Rooftop Sky Lounge, or Private VIP Suite.
+            </p>
+            <div style="font-size: 0.86rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.75rem;">
+              <div>• Instant table hold &amp; SMS confirmation</div>
+              <div>• Flexible seating for 2 to 10+ guests</div>
+              <div>• Special occasion &amp; dietary notes supported</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-block" onclick="openReservationModal()" style="border-color: rgba(255, 102, 51, 0.45);">
+            Reserve a Table Online
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Story -->
+  <section id="story" style="padding: 4.5rem 0; background: #14161B; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+    <div class="container">
+      <div class="story-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center;">
+        <div>
+          <div class="section-eyebrow">Our Kitchen</div>
+          <h2 class="section-heading font-serif" style="text-align: left;">
+            Cooked Over Live Fire, Served With Warmth
+          </h2>
+          <p style="font-size: 0.98rem; line-height: 1.7; color: #CBD5E1; margin-bottom: 1.25rem;">
+            The Charcoal Flame &amp; Grill started with a simple idea: honest ingredients treated with patience and cooked over real hardwood embers. From hand-stretched sourdough to slow-smoked cuts, every plate leaves our pass hot and unhurried.
+          </p>
+          <p style="font-size: 0.95rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 2rem;">
+            Whether you are dropping in for a quiet weeknight dinner or celebrating with a large table on the rooftop, our kitchen and floor team are here to make the evening effortless.
+          </p>
+          <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+            <div>
+              <div style="font-weight: 700; color: #FFFFFF; font-size: 1rem;">Chef Marco Rossi</div>
+              <div style="font-size: 0.82rem; color: var(--primary);">Executive Chef</div>
+            </div>
+            <div style="border-left: 1px solid var(--border-color); padding-left: 2rem;">
+              <div style="font-weight: 700; color: #FFFFFF; font-size: 1rem;">Indiranagar, Bengaluru</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Plot 104, 100 Feet Road</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <img
+            src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"
+            alt="Dining room at The Charcoal Flame & Grill"
+            style="border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reservation Banner -->
+  <div class="container">
+    <div class="reservation-banner-wrap">
+      <div>
+        <div class="section-eyebrow">Reservations</div>
+        <h2 class="font-serif" style="font-size: 2rem; color: #FFFFFF; margin-bottom: 0.5rem;">
+          Join Us for Dinner Tonight
+        </h2>
+        <p style="color: #CBD5E1; font-size: 0.96rem; max-width: 560px;">
+          Walk-ins are always welcome, and advance reservations are recommended for weekend evenings and rooftop seating.
+        </p>
+      </div>
+      <div>
+        <button type="button" class="btn btn-primary btn-lg" onclick="openReservationModal()">
+          Book Your Table
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guest Reviews -->
+  <section id="reviews" style="padding: 1.5rem 0 4.5rem;">
+    <div class="container">
+      <div class="section-header-centered">
+        <div class="section-eyebrow">Guest Notes</div>
+        <h2 class="section-heading font-serif">What Diners Say</h2>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-stars">5.0 / 5</div>
+          <p class="review-text">
+            "The wood-fired truffle pizza is easily one of the best in Indiranagar. Ordering right from the table QR meant we didn't have to flag anyone down for extra drinks."
+          </p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">AP</div>
+            <div>
+              <div class="reviewer-name">Ananya Patel</div>
+              <div class="reviewer-sub">Main Dining Room</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">5.0 / 5</div>
+          <p class="review-text">
+            "Smoked lamb chops were cooked spot-on medium rare. Being able to split the bill directly on the phone at the end of dinner saved so much time."
+          </p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">SK</div>
+            <div>
+              <div class="reviewer-name">Siddharth Kulkarni</div>
+              <div class="reviewer-sub">Rooftop Sky Lounge</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">4.9 / 5</div>
+          <p class="review-text">
+            "Booked a patio table online for our anniversary and they had everything ready when we arrived. Warm staff, great pacing between courses."
+          </p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">RM</div>
+            <div>
+              <div class="reviewer-name">Ritu Mukherjee</div>
+              <div class="reviewer-sub">Patio &amp; Terrace</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-logo-wrap" style="margin-bottom: 1rem;">
+            <div class="brand-flame-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h2 class="font-serif" style="font-size: 1.1rem; color: #FFFFFF;">The Charcoal Flame &amp; Grill</h2>
+              <span>Indiranagar · Bengaluru</span>
+            </div>
+          </div>
+          <p style="font-size: 0.88rem; line-height: 1.6;">
+            Wood-fired kitchen, smokehouse grill, and craft beverages in the heart of Indiranagar.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hours</h4>
+          <ul class="footer-links">
+            <li>Mon – Fri: 11:30 AM – 11:00 PM</li>
+            <li>Sat – Sun: 11:00 AM – 11:30 PM</li>
+            <li>Last Kitchen Order: 10:45 PM</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#signature-dishes">Signature Menu</a></li>
+            <li><a href="javascript:void(0)" onclick="openQrScannerModal()">Scan Table QR Code</a></li>
+            <li><a href="javascript:void(0)" onclick="openReservationModal()">Reserve a Table</a></li>
+            <li><a href="/auth/login.html">Staff Login</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Visit Us</h4>
+          <ul class="footer-links">
+            <li>Plot 104, 100 Feet Road, Indiranagar, Bengaluru 560038</li>
+            <li>+91 98765 43210</li>
+            <li>reservations@charcoalflame.com</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 The Charcoal Flame &amp; Grill. All rights reserved.</div>
+        <div>Indiranagar · Bengaluru</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Online Table Reservation Modal -->
+  <div id="online-reservation-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 580px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <div>
+          <h4 style="color: #FFFFFF; margin: 0;">Reserve a Table</h4>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">The Charcoal Flame &amp; Grill · Indiranagar</span>
+        </div>
+        <button class="modal-close" onclick="closeReservationModal()">&times;</button>
+      </div>
+
+      <div class="modal-body" id="res-form-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="res-cust-name" class="form-control" placeholder="e.g. Rahul Sharma" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number *</label>
+            <input type="tel" id="res-cust-phone" class="form-control" placeholder="e.g. +91 98765 43210" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address (Optional)</label>
+          <input type="email" id="res-cust-email" class="form-control" placeholder="e.g. rahul@gmail.com" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Guests *</label>
+            <select id="res-guests" class="form-control">
+              <option value="2">2 Guests</option>
+              <option value="4" selected>4 Guests</option>
+              <option value="6">6 Guests</option>
+              <option value="8">8 Guests</option>
+              <option value="10">10+ Guests</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date *</label>
+            <input type="date" id="res-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time Slot *</label>
+            <select id="res-time" class="form-control">
+              <option value="12:30 PM">12:30 PM (Lunch)</option>
+              <option value="01:30 PM">01:30 PM (Lunch)</option>
+              <option value="07:00 PM">07:00 PM (Dinner)</option>
+              <option value="08:00 PM" selected>08:00 PM (Dinner)</option>
+              <option value="09:00 PM">09:00 PM (Dinner)</option>
+              <option value="10:00 PM">10:00 PM (Late Night)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Preferred Dining Area</label>
+          <select id="res-floor" class="form-control">
+            <option value="">Any Available Area</option>
+            <option value="Main Dining Area">Main Dining Area</option>
+            <option value="Patio & Terrace">Patio &amp; Terrace</option>
+            <option value="Rooftop Sky Lounge">Rooftop Sky Lounge</option>
+            <option value="Private VIP Dining Suite">Private VIP Dining Suite</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Special Requests / Occasion</label>
+          <textarea id="res-notes" class="form-control" rows="2" placeholder="e.g. Anniversary dinner, window table preferred..."></textarea>
+        </div>
+
+        <button class="btn btn-primary btn-block btn-lg" onclick="submitReservation()" style="margin-top: 1rem;">
+          Confirm Reservation
+        </button>
+      </div>
+
+      <!-- Success Confirmation View -->
+      <div class="modal-body" id="res-success-body" style="display: none; text-align: center; padding: 2rem 1rem;">
+        <h3 style="color: #FFFFFF; margin-bottom: 0.5rem;">Table Reserved</h3>
+        <p style="color: var(--success); font-weight: 700; font-size: 1.05rem; margin-bottom: 1rem;" id="res-confirm-code">
+          Booking #RES-1234
+        </p>
+        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; text-align: left; margin-bottom: 1.5rem; font-size: 0.9rem;">
+          <div style="margin-bottom: 0.4rem;"><b>Guest:</b> <span id="res-confirm-guest">-</span></div>
+          <div style="margin-bottom: 0.4rem;"><b>Table:</b> <span id="res-confirm-table" style="color: var(--primary); font-weight: 700;">-</span></div>
+          <div style="margin-bottom: 0.4rem;"><b>Date &amp; Time:</b> <span id="res-confirm-datetime">-</span></div>
+          <div style="border-top: 1px dashed var(--border-color); padding-top: 0.6rem; color: var(--text-muted); font-size: 0.8rem;">
+            Confirmation SMS has been sent to your mobile number.
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="closeReservationModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Table QR Code Modal -->
+  <div id="qr-scanner-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 620px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <div>
+          <h4 style="color: #FFFFFF; margin: 0;">Scan Table QR Code</h4>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Scan with your camera, upload a QR image, or choose your table</span>
+        </div>
+        <button class="modal-close" onclick="closeQrScannerModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="qr-reader" style="width: 100%; border-radius: 12px; overflow: hidden; background: #0B0C0E; border: 1px solid var(--border-color); margin-bottom: 1rem;"></div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+          <button type="button" id="start-cam-btn" class="btn btn-primary btn-sm" onclick="startCameraScanner()" style="flex: 1;">
+            Start Camera Scan
+          </button>
+          <label class="btn btn-secondary btn-sm" style="flex: 1; text-align: center; cursor: pointer; margin: 0;">
+            Upload QR Image
+            <input type="file" id="qr-file-input" accept="image/*" style="display: none;" onchange="scanQrFile(this)" />
+          </label>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.75rem;">
+            Or Select Your Table Directly
+          </div>
+          <div id="qr-modal-tables-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem;">
+            <div style="color: var(--text-muted); font-size: 0.85rem;">Loading tables...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    let liveTablesCache = [];
+    let html5QrScanner = null;
+
+    async function loadLiveQrTables() {
+      try {
+        const tables = await API.get("/api/qr/tables");
+        if (!Array.isArray(tables) || tables.length === 0) return;
+        liveTablesCache = tables;
+
+        const firstToken = tables[0].qr_code_token;
+        document.querySelectorAll(".dynamic-table1-link").forEach(el => {
+          el.href = `/customer/menu.html?token=${encodeURIComponent(firstToken)}`;
+        });
+
+        const pillsContainer = document.getElementById("live-table-pills");
+        if (pillsContainer) {
+          pillsContainer.innerHTML = tables.slice(0, 6).map(t => `
+            <a href="/customer/menu.html?token=${encodeURIComponent(t.qr_code_token)}" class="table-pill-btn">
+              ${t.table_number} (${t.floor.split(" ")[0]})
+            </a>
+          `).join("");
+        }
+
+        const modalGrid = document.getElementById("qr-modal-tables-grid");
+        if (modalGrid) {
+          modalGrid.innerHTML = tables.map(t => `
+            <a href="/customer/menu.html?token=${encodeURIComponent(t.qr_code_token)}"
+               style="display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-color); border-radius: 12px; text-align: center; transition: border-color 0.2s;"
+               onmouseover="this.style.borderColor='var(--primary)'"
+               onmouseout="this.style.borderColor='var(--border-color)'">
+              <img src="/api/qr/image/${t.id}?t=${encodeURIComponent(t.qr_code_token)}" alt="${t.table_number} QR" style="width: 92px; height: 92px; border-radius: 8px; background: #FFF; padding: 4px;" />
+              <div style="font-weight: 700; color: #FFF; font-size: 0.88rem;">${t.table_number}</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${t.floor}</div>
+            </a>
+          `).join("");
+        }
+      } catch (err) {
+        console.warn("Could not fetch live tables:", err);
+      }
+    }
+
+    function openQrScannerModal() {
+      document.getElementById("qr-scanner-modal").classList.add("active");
+      if (liveTablesCache.length === 0) {
+        loadLiveQrTables();
+      }
+    }
+
+    async function closeQrScannerModal() {
+      document.getElementById("qr-scanner-modal").classList.remove("active");
+      if (html5QrScanner) {
+        try {
+          if (html5QrScanner.isScanning) {
+            await html5QrScanner.stop();
+          }
+          html5QrScanner.clear();
+        } catch (e) {}
+        html5QrScanner = null;
+      }
+    }
+
+    function handleDecodedQrText(decodedText) {
+      let token = decodedText.trim();
+      try {
+        if (token.startsWith("http://") || token.startsWith("https://")) {
+          const parsed = new URL(token);
+          const paramToken = parsed.searchParams.get("token");
+          if (paramToken) {
+            token = paramToken;
+          } else if (parsed.pathname.startsWith("/menu/")) {
+            token = parsed.pathname.split("/menu/")[1].split("/")[0];
+          }
+        }
+      } catch (e) {}
+      closeQrScannerModal();
+      showToast("QR code scanned! Opening menu...", "success");
+      window.location.href = `/customer/menu.html?token=${encodeURIComponent(token)}`;
+    }
+
+    async function startCameraScanner() {
+      if (typeof Html5Qrcode === "undefined") {
+        showToast("QR Scanner library failed to load. Please select a table below.", "error");
+        return;
+      }
+      if (!html5QrScanner) {
+        html5QrScanner = new Html5Qrcode("qr-reader");
+      }
+      try {
+        if (html5QrScanner.isScanning) return;
+        await html5QrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          (decodedText) => handleDecodedQrText(decodedText),
+          () => {}
+        );
+      } catch (err) {
+        showToast("Camera access unavailable or denied. You can upload a QR image or pick a table below.", "warning");
+      }
+    }
+
+    async function scanQrFile(input) {
+      if (!input.files || !input.files[0]) return;
+      if (typeof Html5Qrcode === "undefined") {
+        showToast("QR Scanner library not loaded.", "error");
+        return;
+      }
+      const file = input.files[0];
+      if (!html5QrScanner) {
+        html5QrScanner = new Html5Qrcode("qr-reader");
+      }
+      try {
+        if (html5QrScanner.isScanning) {
+          await html5QrScanner.stop();
+        }
+        const decodedText = await html5QrScanner.scanFile(file, true);
+        handleDecodedQrText(decodedText);
+      } catch (err) {
+        showToast("Could not read a valid QR code from that image.", "error");
+      } finally {
+        input.value = "";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadLiveQrTables);
+
+    function openReservationModal() {
+      const dateInput = document.getElementById("res-date");
+      if (dateInput && !dateInput.value) {
+        const today = new Date().toISOString().split("T")[0];
+        dateInput.value = today;
+      }
+      document.getElementById("res-form-body").style.display = "block";
+      document.getElementById("res-success-body").style.display = "none";
+      document.getElementById("online-reservation-modal").classList.add("active");
+    }
+
+    function closeReservationModal() {
+      document.getElementById("online-reservation-modal").classList.remove("active");
+    }
+
+    async function submitReservation() {
+      const name = document.getElementById("res-cust-name").value.trim();
+      const phone = document.getElementById("res-cust-phone").value.trim();
+      const email = document.getElementById("res-cust-email").value.trim();
+      const guests = parseInt(document.getElementById("res-guests").value, 10);
+      const date = document.getElementById("res-date").value;
+      const time = document.getElementById("res-time").value;
+      const floor = document.getElementById("res-floor").value;
+      const notes = document.getElementById("res-notes").value.trim();
+
+      if (!name || !phone || !date) {
+        showToast("Please fill in your name, mobile phone and date", "warning");
+        return;
+      }
+
+      try {
+        const res = await API.post("/api/reservations", {
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email || null,
+          guests_count: guests,
+          reservation_date: date,
+          reservation_time: time,
+          floor: floor || null,
+          special_requests: notes || null
+        });
+
+        document.getElementById("res-confirm-code").textContent = `Booking Reference: ${res.booking_code}`;
+        document.getElementById("res-confirm-guest").textContent = `${res.customer_name} (${res.guests_count} Guests)`;
+        document.getElementById("res-confirm-table").textContent = res.table_number ? `${res.table_number} (Reserved for You)` : "Confirmed (Table Assigned on Arrival)";
+        document.getElementById("res-confirm-datetime").textContent = `${res.reservation_date} at ${res.reservation_time}`;
+
+        document.getElementById("res-form-body").style.display = "none";
+        document.getElementById("res-success-body").style.display = "block";
+        showToast("Table reserved successfully!", "success");
+      } catch (err) {
+        showToast("Reservation failed: " + err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>

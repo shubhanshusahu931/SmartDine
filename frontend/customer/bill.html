@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Table Bill & Payment – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/customer.css" />
+  <style>
+    .payment-option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+    .payment-card {
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .payment-card:hover {
+      border-color: var(--primary);
+    }
+    .payment-card.selected {
+      border-color: var(--primary);
+      background-color: var(--primary-muted);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .payment-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.35rem;
+    }
+    .tip-pill-grid {
+      display: flex;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+    }
+    .tip-pill {
+      flex: 1;
+      text-align: center;
+      padding: 0.5rem 0;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tip-pill.active {
+      border-color: var(--primary);
+      background-color: var(--primary-muted);
+      color: var(--primary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="customer-app">
+    <!-- Top Header -->
+    <header class="customer-header">
+      <div class="restaurant-bar">
+        <div class="brand-info">
+          <button onclick="history.back()" style="background: transparent; color: var(--text-main); font-size: 1.25rem; padding: 0.25rem;">
+            ←
+          </button>
+          <div>
+            <div id="bill-rest-name" class="brand-title">The Charcoal Flame</div>
+            <div id="bill-table-badge" style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">Table 1</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="downloadInvoicePDF()">
+          📄 PDF Invoice
+        </button>
+      </div>
+    </header>
+
+    <main style="padding: 1.25rem;">
+      <div class="responsive-two-col responsive-bill-grid">
+        <!-- Left Column: Bill Breakdown & Split -->
+        <div>
+          <!-- Bill Items Summary -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <h4 style="margin-bottom: 1rem; color: #FFFFFF;">Dining Bill Breakdown</h4>
+            <div id="bill-items-list" style="display: flex; flex-direction: column; gap: 0.6rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+              <!-- Loaded dynamically -->
+            </div>
+
+            <div class="bill-row">
+              <span>Subtotal</span>
+              <span id="bill-subtotal">₹0.00</span>
+            </div>
+            <div class="bill-row" id="bill-discount-row" style="display: none; color: var(--success);">
+              <span>Discounts</span>
+              <span id="bill-discount">-₹0.00</span>
+            </div>
+            <div class="bill-row">
+              <span>GST (5%)</span>
+              <span id="bill-tax">₹0.00</span>
+            </div>
+            <div class="bill-row">
+              <span>Service Charge (2.5%)</span>
+              <span id="bill-service">₹0.00</span>
+            </div>
+            <div class="bill-row" id="bill-tip-row" style="display: none;">
+              <span>Staff Tip</span>
+              <span id="bill-tip">₹0.00</span>
+            </div>
+            <div class="bill-row total-row">
+              <span>Total Payable</span>
+              <span id="bill-total" style="color: var(--primary);">₹0.00</span>
+            </div>
+          </div>
+
+          <!-- Split Bill Calculator -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <div style="font-weight: 700; font-size: 0.9rem; color: #FFFFFF;">Split Bill with Friends</div>
+              <span id="split-per-person" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);"></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <span style="font-size: 0.85rem; color: var(--text-muted);">Number of Diners:</span>
+              <div class="stepper">
+                <button class="stepper-btn" onclick="adjustSplit(-1)">-</button>
+                <span id="split-count-label" class="stepper-value">1</span>
+                <button class="stepper-btn" onclick="adjustSplit(1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Gratuity, Payment & Feedback -->
+        <div>
+          <!-- Customer Receipt Info -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <h4 style="margin: 0; color: #FFFFFF;">Customer Receipt Info</h4>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">For bill invoice & SMS</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.5rem;">
+              <div>
+                <label class="form-label" style="font-size: 0.75rem;">Your Name *</label>
+                <input type="text" id="bill-cust-name" class="form-control" style="font-size: 0.85rem;" placeholder="e.g. Rahul Sharma" />
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.75rem;">Mobile Phone *</label>
+                <input type="tel" id="bill-cust-phone" class="form-control" style="font-size: 0.85rem;" placeholder="e.g. +91 98765 43210" />
+              </div>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;">Email Address (Optional)</label>
+              <input type="email" id="bill-cust-email" class="form-control" style="font-size: 0.85rem;" placeholder="e.g. rahul@gmail.com" />
+            </div>
+          </div>
+
+          <!-- Add Tip Section -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div style="font-weight: 700; font-size: 0.9rem; color: #FFFFFF;">Add Staff Gratuity / Tip</div>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">100% of tips go directly to kitchen and floor staff.</p>
+            <div class="tip-pill-grid">
+              <div class="tip-pill active" onclick="selectTip(0, this)">No Tip</div>
+              <div class="tip-pill" onclick="selectTip(5, this)">5%</div>
+              <div class="tip-pill" onclick="selectTip(10, this)">10%</div>
+              <div class="tip-pill" onclick="selectTip(15, this)">15%</div>
+            </div>
+          </div>
+
+          <!-- Payment Method Selection -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <h4 style="margin-bottom: 0.5rem; color: #FFFFFF;">Select Payment Method</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Payments are securely verified and logged in restaurant accounts.</p>
+
+            <div class="payment-option-grid">
+              <div class="payment-card selected" data-method="cash" onclick="selectPaymentMethod('cash', this)">
+                <div class="payment-icon">💵</div>
+                <div>Cash at Table</div>
+              </div>
+              <div class="payment-card" data-method="upi" onclick="selectPaymentMethod('upi', this)">
+                <div class="payment-icon">📱</div>
+                <div>Instant UPI</div>
+              </div>
+              <div class="payment-card" data-method="card" onclick="selectPaymentMethod('card', this)">
+                <div class="payment-icon">💳</div>
+                <div>Card Terminal</div>
+              </div>
+              <div class="payment-card" data-method="online" onclick="selectPaymentMethod('online', this)">
+                <div class="payment-icon">⚡</div>
+                <div>Simulated Gateway</div>
+              </div>
+            </div>
+
+            <button id="pay-submit-btn" class="btn btn-primary btn-block btn-lg" onclick="executePayment()">
+              Complete Payment
+            </button>
+          </div>
+
+          <!-- Rating & Feedback Section -->
+          <div class="card">
+            <h4 style="margin-bottom: 0.5rem; color: #FFFFFF;">Rate Your Experience</h4>
+            <div style="display: flex; gap: 0.5rem; font-size: 1.75rem; margin-bottom: 0.75rem; cursor: pointer;" id="star-rating">
+              <span onclick="setRating(1)">★</span>
+              <span onclick="setRating(2)">★</span>
+              <span onclick="setRating(3)">★</span>
+              <span onclick="setRating(4)">★</span>
+              <span onclick="setRating(5)" style="color: #F59E0B;">★</span>
+            </div>
+            <textarea id="review-comment" class="form-control" placeholder="Tell us what you loved or how we can improve..." style="margin-bottom: 0.75rem;"></textarea>
+            <button class="btn btn-secondary btn-block" onclick="submitReview()">
+              Submit Feedback
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- Payment Success & Notification Modal -->
+    <div id="payment-success-modal" class="modal-overlay">
+      <div class="modal-container" style="max-width: 520px; text-align: center;">
+        <div style="padding: 1.5rem 1rem;">
+          <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🎉</div>
+          <h3 style="color: #FFFFFF; margin-bottom: 0.25rem;">Payment Successful!</h3>
+          <p style="color: var(--success); font-weight: 700; margin-bottom: 1.25rem;" id="modal-invoice-title">
+            Invoice Confirmed
+          </p>
+
+          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; text-align: left; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; color: var(--text-main); font-size: 0.85rem;">
+              <span>📲</span> <b>SMS Notification:</b> <span id="modal-sms-target">Sent</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: var(--text-main); font-size: 0.85rem;">
+              <span>📧</span> <b>Email Receipt:</b> <span id="modal-email-target">Sent</span>
+            </div>
+
+            <div style="border-top: 1px dashed var(--border-color); padding-top: 0.75rem; font-style: italic; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;" id="modal-msg-preview">
+              <!-- Message text -->
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; justify-content: center;">
+            <button class="btn btn-secondary" onclick="closeSuccessModal()">Close</button>
+            <button class="btn btn-primary" onclick="downloadInvoicePDF()">📄 Download PDF Bill</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    let token = null;
+    let billData = null;
+    let selectedTipPercent = 0;
+    let currentTipAmount = 0;
+    let splitCount = 1;
+    let selectedPayment = "cash";
+    let selectedRating = 5;
+
+    async function initBill() {
+      const params = new URLSearchParams(window.location.search);
+      token = params.get("token");
+
+      if (!token) {
+        showToast("Table token missing.", "error");
+        return;
+      }
+
+      // Pre-fill customer fields
+      const nameInput = document.getElementById("bill-cust-name");
+      const phoneInput = document.getElementById("bill-cust-phone");
+      const emailInput = document.getElementById("bill-cust-email");
+      if (nameInput) nameInput.value = localStorage.getItem("smartdine_customer_name") || "";
+      if (phoneInput) phoneInput.value = localStorage.getItem("smartdine_customer_phone") || "";
+      if (emailInput) emailInput.value = localStorage.getItem("smartdine_customer_email") || "";
+
+      await loadBillData();
+    }
+
+    async function loadBillData() {
+      try {
+        billData = await API.get(`/api/billing/table/${token}/bill`);
+        renderBillUI();
+      } catch (err) {
+        showToast("Error loading bill: " + err.message, "error");
+      }
+    }
+
+    function renderBillUI() {
+      if (!billData) return;
+      document.getElementById("bill-rest-name").textContent = billData.restaurant_name;
+      document.getElementById("bill-table-badge").textContent = `Table ${billData.table_number}`;
+
+      const curr = billData.currency_symbol || "₹";
+
+      // Items list
+      const itemsContainer = document.getElementById("bill-items-list");
+      if (billData.items.length === 0) {
+        itemsContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No active orders yet.</p>`;
+      } else {
+        itemsContainer.innerHTML = billData.items.map(it => `
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+            <div>
+              <span style="font-weight: 700; color: #FFFFFF;">${it.quantity}x ${it.item_name}</span>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${it.variant_name || ''}</div>
+            </div>
+            <span style="font-weight: 700;">${curr}${parseFloat(it.subtotal).toFixed(2)}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById("bill-subtotal").textContent = `${curr}${billData.subtotal.toFixed(2)}`;
+      document.getElementById("bill-tax").textContent = `${curr}${billData.tax_amount.toFixed(2)}`;
+      document.getElementById("bill-service").textContent = `${curr}${billData.service_charge.toFixed(2)}`;
+
+      if (billData.discount_amount > 0) {
+        const discRow = document.getElementById("bill-discount-row");
+        discRow.style.display = "flex";
+        document.getElementById("bill-discount").textContent = `-${curr}${billData.discount_amount.toFixed(2)}`;
+      }
+
+      updateTotalsWithTip();
+    }
+
+    function selectTip(percent, el) {
+      document.querySelectorAll(".tip-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      selectedTipPercent = percent;
+      updateTotalsWithTip();
+    }
+
+    function updateTotalsWithTip() {
+      if (!billData) return;
+      const curr = billData.currency_symbol || "₹";
+      currentTipAmount = (billData.subtotal * selectedTipPercent) / 100;
+
+      const tipRow = document.getElementById("bill-tip-row");
+      if (currentTipAmount > 0) {
+        tipRow.style.display = "flex";
+        document.getElementById("bill-tip").textContent = `${curr}${currentTipAmount.toFixed(2)}`;
+      } else {
+        tipRow.style.display = "none";
+      }
+
+      const grandTotal = billData.pending_amount + currentTipAmount;
+      document.getElementById("bill-total").textContent = `${curr}${grandTotal.toFixed(2)}`;
+      document.getElementById("pay-submit-btn").textContent = `Pay ${curr}${grandTotal.toFixed(2)} via ${selectedPayment.toUpperCase()}`;
+
+      updateSplitCalculation();
+    }
+
+    function adjustSplit(delta) {
+      const next = splitCount + delta;
+      if (next >= 1 && next <= 12) {
+        splitCount = next;
+        document.getElementById("split-count-label").textContent = splitCount;
+        updateSplitCalculation();
+      }
+    }
+
+    function updateSplitCalculation() {
+      if (!billData) return;
+      const curr = billData.currency_symbol || "₹";
+      const grandTotal = billData.pending_amount + currentTipAmount;
+      if (splitCount > 1) {
+        const perPerson = (grandTotal / splitCount).toFixed(2);
+        document.getElementById("split-per-person").textContent = `${curr}${perPerson} / person`;
+      } else {
+        document.getElementById("split-per-person").textContent = "";
+      }
+    }
+
+    function selectPaymentMethod(method, el) {
+      selectedPayment = method;
+      document.querySelectorAll(".payment-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      updateTotalsWithTip();
+    }
+
+    async function executePayment() {
+      if (!billData) return;
+      const grandTotal = billData.pending_amount + currentTipAmount;
+
+      const name = document.getElementById("bill-cust-name").value.trim() || localStorage.getItem("smartdine_customer_name") || "Valued Guest";
+      const phone = document.getElementById("bill-cust-phone").value.trim() || localStorage.getItem("smartdine_customer_phone") || "";
+      const email = document.getElementById("bill-cust-email").value.trim() || localStorage.getItem("smartdine_customer_email") || "";
+
+      // Persist in localStorage
+      if (name) localStorage.setItem("smartdine_customer_name", name);
+      if (phone) localStorage.setItem("smartdine_customer_phone", phone);
+      if (email) localStorage.setItem("smartdine_customer_email", email);
+
+      try {
+        const paymentRes = await API.post("/api/billing/pay", {
+          table_token: token,
+          payment_method: selectedPayment,
+          amount: grandTotal,
+          tip_amount: currentTipAmount,
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email || null,
+          transaction_reference: `TXN-${Date.now().toString().slice(-6)}`
+        });
+
+        showToast(`Payment of ₹${grandTotal.toFixed(2)} confirmed successfully!`, "success");
+
+        // Show detailed notification modal
+        document.getElementById("modal-invoice-title").textContent = `${paymentRes.invoice_number || 'Bill Settled'} • Total Paid: ₹${grandTotal.toFixed(2)}`;
+        document.getElementById("modal-sms-target").textContent = paymentRes.customer_phone ? `Sent to ${paymentRes.customer_phone}` : "No phone provided";
+        document.getElementById("modal-email-target").textContent = paymentRes.customer_email ? `Sent to ${paymentRes.customer_email}` : "Not provided (Optional)";
+        document.getElementById("modal-msg-preview").textContent = paymentRes.notification_message || "Thank you for dining with us! Hope you enjoyed your meal. Dobara zaroor aaiyega!";
+        
+        document.getElementById("payment-success-modal").classList.add("active");
+        loadBillData();
+      } catch (err) {
+        showToast("Payment processing failed: " + err.message, "error");
+      }
+    }
+
+    function closeSuccessModal() {
+      document.getElementById("payment-success-modal").classList.remove("active");
+    }
+
+    function downloadInvoicePDF() {
+      if (token) {
+        window.open(`/api/billing/table/${token}/invoice-pdf`, "_blank");
+      } else if (billData && billData.latest_order_id) {
+        window.open(`/api/billing/orders/${billData.latest_order_id}/invoice-pdf`, "_blank");
+      } else {
+        window.open(`/api/billing/orders/1/invoice-pdf`, "_blank");
+      }
+    }
+
+    function setRating(val) {
+      selectedRating = val;
+      const stars = document.getElementById("star-rating").children;
+      for (let i = 0; i < 5; i++) {
+        stars[i].style.color = i < val ? "#F59E0B" : "var(--text-muted)";
+      }
+    }
+
+    async function submitReview() {
+      const comment = document.getElementById("review-comment").value.trim();
+      try {
+        await API.post("/api/reviews", {
+          table_token: token,
+          food_rating: selectedRating,
+          service_rating: selectedRating,
+          comment: comment || "Great dining experience!"
+        });
+        showToast("Thank you for your feedback! ⭐", "success");
+        document.getElementById("review-comment").value = "";
+      } catch (err) {
+        showToast("Failed to submit feedback: " + err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initBill);
+  </script>
+</body>
+</html>

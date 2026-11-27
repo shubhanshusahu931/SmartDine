@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Settings – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔥</div>
+        <div>
+          <div class="sidebar-title">SmartDine</div>
+          <div class="sidebar-sub">Restaurant Admin</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/index.html" class="nav-link">📊 Overview</a>
+        <a href="/admin/tables.html" class="nav-link">🪑 Tables & QR Codes</a>
+        <a href="/admin/menu.html" class="nav-link">🍽️ Menu & Dishes</a>
+        <a href="/admin/orders.html" class="nav-link">🧾 Orders & History</a>
+        <a href="/admin/staff.html" class="nav-link">👥 Staff & Roles</a>
+        <a href="/admin/inventory.html" class="nav-link">📦 Raw Inventory</a>
+        <a href="/admin/analytics.html" class="nav-link">📈 Analytics</a>
+        <a href="/admin/settings.html" class="nav-link active">⚙️ Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <span id="nav-user-name" class="user-snippet-name">Admin</span>
+          <span id="nav-user-role" class="user-snippet-role">Manager</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">Exit</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <h2 class="page-title">Restaurant Configuration & Tax Rules</h2>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">
+            Save Settings
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content" style="max-width: 800px;">
+        <!-- Tax & Billing Configuration -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h4 style="margin-bottom: 1rem; color: #FFFFFF;">Billing & Tax Rules</h4>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Goods & Services Tax (GST %)</label>
+              <input type="number" step="0.1" id="set-gst" class="form-control" value="5.0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Service Charge (%)</label>
+              <input type="number" step="0.1" id="set-service" class="form-control" value="2.5" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Currency Symbol</label>
+            <input type="text" id="set-curr" class="form-control" value="₹" />
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="set-coupons" checked /> Enable Customer Coupon Codes
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="set-ordering" checked /> Allow QR Digital Ordering at Tables
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="set-inventory" checked /> Automatically Deduct Raw Inventory on Order Preparation
+            </label>
+          </div>
+        </div>
+
+        <!-- Operating Hours & Contact Info -->
+        <div class="card">
+          <h4 style="margin-bottom: 1rem; color: #FFFFFF;">Restaurant Profile & Timings</h4>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Daily Opening Time</label>
+              <input type="text" id="set-open" class="form-control" value="11:00 AM" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Daily Closing Time</label>
+              <input type="text" id="set-close" class="form-control" value="11:30 PM" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Support Phone</label>
+            <input type="text" id="set-phone" class="form-control" value="+91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Billing Support Email</label>
+            <input type="email" id="set-email" class="form-control" value="billing@charcoalflame.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Physical Address</label>
+            <textarea id="set-address" class="form-control">Indiranagar, Bengaluru, Karnataka</textarea>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    async function loadSettings() {
+      if (!Auth.requireAuth(["restaurant_admin", "super_admin"])) return;
+      try {
+        const s = await API.get("/api/settings");
+        document.getElementById("set-gst").value = parseFloat(s.gst_percentage);
+        document.getElementById("set-service").value = parseFloat(s.service_charge_percentage);
+        document.getElementById("set-curr").value = s.currency_symbol || "₹";
+        document.getElementById("set-coupons").checked = s.enable_coupons;
+        document.getElementById("set-ordering").checked = s.allow_table_ordering;
+        document.getElementById("set-inventory").checked = s.auto_deduct_inventory;
+        document.getElementById("set-open").value = s.opening_time || "11:00 AM";
+        document.getElementById("set-close").value = s.closing_time || "11:30 PM";
+        document.getElementById("set-phone").value = s.contact_phone || "";
+        document.getElementById("set-email").value = s.contact_email || "";
+        document.getElementById("set-address").value = s.address || "";
+      } catch (err) {
+        showToast("Error loading settings: " + err.message, "error");
+      }
+    }
+
+    async function saveSettings() {
+      const payload = {
+        gst_percentage: parseFloat(document.getElementById("set-gst").value),
+        service_charge_percentage: parseFloat(document.getElementById("set-service").value),
+        currency_symbol: document.getElementById("set-curr").value.trim(),
+        enable_coupons: document.getElementById("set-coupons").checked,
+        allow_table_ordering: document.getElementById("set-ordering").checked,
+        auto_deduct_inventory: document.getElementById("set-inventory").checked,
+        opening_time: document.getElementById("set-open").value.trim(),
+        closing_time: document.getElementById("set-close").value.trim(),
+        contact_phone: document.getElementById("set-phone").value.trim(),
+        contact_email: document.getElementById("set-email").value.trim(),
+        address: document.getElementById("set-address").value.trim()
+      };
+
+      try {
+        await API.put("/api/settings", payload);
+        showToast("Settings updated successfully!", "success");
+      } catch (err) {
+        showToast("Error updating settings: " + err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadSettings);
+  </script>
+</body>
+</html>

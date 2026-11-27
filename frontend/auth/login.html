@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff & Admin Portal Login – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, #1A1D24 0%, #101114 80%);
+      padding: 1.5rem;
+    }
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-logo-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .auth-icon-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary) 0%, #D84A1B 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px var(--primary-glow);
+      margin-bottom: 0.75rem;
+    }
+    .demo-accounts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .demo-btn {
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .demo-btn:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-muted);
+    }
+  </style>
+</head>
+<body class="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo-center">
+      <div class="auth-icon-badge">🔥</div>
+      <h2 style="color: #FFFFFF; font-size: 1.5rem;">SmartDine Staff Portal</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+        Sign in to access your role-based dashboard
+      </p>
+    </div>
+
+    <form id="login-form" onsubmit="handleLoginSubmit(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="login-email" class="form-control" placeholder="name@charcoal.com" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block btn-lg" style="margin-top: 1.25rem;">
+        Sign In →
+      </button>
+    </form>
+
+    <!-- Quick Demo Logins for Pair Programming & Testing -->
+    <div style="margin-top: 2rem; border-top: 1px dashed var(--border-color); padding-top: 1.25rem;">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+        Quick One-Click Demo Logins:
+      </div>
+      <div class="demo-accounts-grid">
+        <button class="demo-btn" onclick="fillDemo('manager@charcoal.com', 'Manager@1234')">
+          <b style="color: #FF6633;">Admin / Manager</b>
+          <div style="color: var(--text-muted);">manager@charcoal.com</div>
+        </button>
+        <button class="demo-btn" onclick="fillDemo('chef@charcoal.com', 'Chef@1234')">
+          <b style="color: #F59E0B;">Kitchen Chef</b>
+          <div style="color: var(--text-muted);">chef@charcoal.com</div>
+        </button>
+        <button class="demo-btn" onclick="fillDemo('waiter@charcoal.com', 'Waiter@1234')">
+          <b style="color: #3B82F6;">Floor Waiter</b>
+          <div style="color: var(--text-muted);">waiter@charcoal.com</div>
+        </button>
+        <button class="demo-btn" onclick="fillDemo('admin@smartdine.io', 'Admin@1234')">
+          <b style="color: #22C55E;">Super Admin</b>
+          <div style="color: var(--text-muted);">admin@smartdine.io</div>
+        </button>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.5rem;">
+      <a href="/" style="font-size: 0.85rem; color: var(--text-muted);">
+        ← Return to Main Portal Launcher
+      </a>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    function fillDemo(email, pass) {
+      document.getElementById("login-email").value = email;
+      document.getElementById("login-password").value = pass;
+      document.getElementById("login-form").requestSubmit();
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-submit-btn");
+
+      btn.disabled = true;
+      btn.textContent = "Authenticating...";
+
+      try {
+        const data = await Auth.login(email, pass);
+        showToast(`Welcome back, ${data.full_name}!`, "success");
+        setTimeout(() => {
+          Auth.redirectByRole(data.role);
+        }, 600);
+      } catch (err) {
+        showToast(err.message || "Invalid credentials", "error");
+        btn.disabled = false;
+        btn.textContent = "Sign In →";
+      }
+    }
+  </script>
+</body>
+</html>

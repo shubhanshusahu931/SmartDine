@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SmartDine – Digital QR Menu</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/customer.css" />
+</head>
+<body>
+  <div id="customer-app-root" class="customer-app">
+    <!-- Header with Table Badge -->
+    <header class="customer-header">
+      <div class="restaurant-bar">
+        <div class="brand-info">
+          <div class="brand-logo-circle">🔥</div>
+          <div>
+            <div id="restaurant-name" class="brand-title">The Charcoal Flame</div>
+            <div id="restaurant-address" style="font-size: 0.72rem; color: var(--text-muted);">Indiranagar, Bengaluru</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <div id="customer-name-pill" class="table-tag" style="background: var(--bg-surface-elevated); border-color: var(--border-color); color: var(--text-main); cursor: pointer;" onclick="CustomerApp.openCustomerModal()" title="Click to edit your name/contact">
+            👤 <span id="customer-name-display">Guest</span> ✏️
+          </div>
+          <div id="table-badge" class="table-tag">Table 1</div>
+        </div>
+      </div>
+
+      <!-- Quick Waiter Calls & Assistance -->
+      <div class="assistance-bar">
+        <button class="assistance-btn" onclick="CustomerApp.requestAssistance('waiter')">
+          <span>🛎️</span> Call Waiter
+        </button>
+        <button class="assistance-btn" onclick="CustomerApp.requestAssistance('water')">
+          <span>💧</span> Water
+        </button>
+        <button class="assistance-btn" onclick="CustomerApp.requestAssistance('cutlery')">
+          <span>🍴</span> Cutlery
+        </button>
+        <button class="assistance-btn" onclick="CustomerApp.requestAssistance('bill')">
+          <span>🧾</span> Request Bill
+        </button>
+        <button class="assistance-btn" onclick="window.location.href='/customer/bill.html?token=' + CustomerApp.token">
+          <span>💳</span> View Bill & Pay
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search artisan burgers, ramen, pizza..."
+          oninput="CustomerApp.onSearch(this.value)"
+        />
+      </div>
+
+      <!-- Category Tabs Horizontal Slider -->
+      <div id="categories-slider" class="category-slider">
+        <!-- Rendered by customer.js -->
+      </div>
+    </header>
+
+    <!-- Dietary Filter Chips -->
+    <div class="filter-row">
+      <button class="filter-chip active" data-filter="all" onclick="CustomerApp.setDietFilter('all')">
+        All
+      </button>
+      <button class="filter-chip" data-filter="veg" onclick="CustomerApp.setDietFilter('veg')">
+        <span class="badge-veg"></span> Veg
+      </button>
+      <button class="filter-chip" data-filter="nonveg" onclick="CustomerApp.setDietFilter('nonveg')">
+        <span class="badge-nonveg"></span> Non-Veg
+      </button>
+      <button class="filter-chip" data-filter="bestseller" onclick="CustomerApp.setDietFilter('bestseller')">
+        ★ Bestsellers
+      </button>
+    </div>
+
+    <!-- Main Dishes List -->
+    <main id="dishes-container" class="menu-section">
+      <!-- Populated dynamically -->
+    </main>
+
+    <!-- Sticky Bottom Cart Bar -->
+    <div id="bottom-cart-bar" class="bottom-cart-bar" style="display: none;">
+      <div class="cart-bar-info">
+        <span id="cart-count-text" class="cart-bar-items-count">0 items</span>
+        <span id="cart-total-text" class="cart-bar-total">₹0.00</span>
+      </div>
+      <button class="btn btn-primary" onclick="CustomerApp.openCartModal()">
+        View Cart →
+      </button>
+    </div>
+
+    <!-- Dish Customization Modal -->
+    <div id="dish-custom-modal" class="modal-overlay">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h4 style="color: #FFFFFF;">Customize Your Dish</h4>
+          <button class="modal-close" onclick="CustomerApp.closeCustomModal()">&times;</button>
+        </div>
+        <div id="dish-custom-content" class="modal-body">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Drawer Modal -->
+    <div id="cart-drawer-modal" class="modal-overlay">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h4 style="color: #FFFFFF;">Your Dining Order</h4>
+          <button class="modal-close" onclick="CustomerApp.closeCartModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="cart-drawer-items">
+            <!-- Items populated dynamically -->
+          </div>
+          <div id="cart-drawer-summary">
+            <!-- Verified Bill breakdown -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Details / Welcome Modal -->
+    <div id="customer-info-modal" class="modal-overlay">
+      <div class="modal-container" style="max-width: 480px;">
+        <div class="modal-header">
+          <div>
+            <h4 style="color: #FFFFFF; margin: 0;">👋 Welcome to SmartDine!</h4>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Please enter your details for your digital bill & SMS updates</span>
+          </div>
+          <button class="modal-close" onclick="CustomerApp.closeCustomerModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="cust-modal-name" class="form-control" placeholder="e.g. Rahul Sharma" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number * (For Bill & SMS Updates)</label>
+            <input type="tel" id="cust-modal-phone" class="form-control" placeholder="e.g. +91 98765 43210" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address (Optional, for PDF Invoice)</label>
+            <input type="email" id="cust-modal-email" class="form-control" placeholder="e.g. rahul@gmail.com" />
+          </div>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+          <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeCustomerModal()">Skip for now</button>
+          <button class="btn btn-primary" onclick="CustomerApp.saveCustomerDetails()">Save & Continue →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/websocket.js"></script>
+  <script src="/js/customer.js?v=2"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      CustomerApp.init();
+    });
+  </script>
+</body>
+</html>

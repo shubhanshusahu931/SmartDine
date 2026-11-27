@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDine – Restaurant Administration</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔥</div>
+        <div>
+          <div class="sidebar-title">SmartDine</div>
+          <div class="sidebar-sub">Restaurant Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin/index.html" class="nav-link active">📊 Overview</a>
+        <a href="/admin/tables.html" class="nav-link">🪑 Tables & QR Codes</a>
+        <a href="/admin/menu.html" class="nav-link">🍽️ Menu & Dishes</a>
+        <a href="/admin/orders.html" class="nav-link">🧾 Orders & History</a>
+        <a href="/admin/staff.html" class="nav-link">👥 Staff & Roles</a>
+        <a href="/admin/inventory.html" class="nav-link">📦 Raw Inventory</a>
+        <a href="/admin/analytics.html" class="nav-link">📈 Analytics</a>
+        <a href="/admin/settings.html" class="nav-link">⚙️ Settings</a>
+        <a href="/kitchen/index.html" class="nav-link" target="_blank">🍳 Kitchen KDS ↗</a>
+        <a href="/waiter/index.html" class="nav-link" target="_blank">🛎️ Waiter Floor ↗</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <span id="nav-user-name" class="user-snippet-name">Admin</span>
+          <span id="nav-user-role" class="user-snippet-role">Manager</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">Exit</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <h2 class="page-title">Executive Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <a href="/customer/menu.html?preview=1" target="_blank" class="btn btn-primary btn-sm">
+            Preview Customer Menu ↗
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-orange">₹</div>
+            <div class="kpi-info">
+              <span class="kpi-title">Total Revenue</span>
+              <span id="kpi-total-revenue" class="kpi-value">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-green">📈</div>
+            <div class="kpi-info">
+              <span class="kpi-title">Today's Revenue</span>
+              <span id="kpi-today-revenue" class="kpi-value">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-blue">🧾</div>
+            <div class="kpi-info">
+              <span class="kpi-title">Today's Orders</span>
+              <span id="kpi-today-orders" class="kpi-value">0</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-purple">🪑</div>
+            <div class="kpi-info">
+              <span class="kpi-title">Table Occupancy</span>
+              <span id="kpi-occupancy" class="kpi-value">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4>Sales & Order Trends (Last 7 Days)</h4>
+            </div>
+            <div style="height: 280px; position: relative;">
+              <canvas id="revenueTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4>Category Breakdown</h4>
+            </div>
+            <div style="height: 280px; position: relative;">
+              <canvas id="categoryBreakdownChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Grid: Top Selling Dishes -->
+        <div class="card">
+          <h4 style="margin-bottom: 1rem; color: #FFFFFF;">Top Selling Signature Dishes</h4>
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Dish Name</th>
+                  <th>Quantity Sold</th>
+                  <th>Total Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="top-dishes-table">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      AdminApp.initOverview();
+    });
+  </script>
+</body>
+</html>

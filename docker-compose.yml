@@ -1,0 +1,98 @@
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Backend Service (FastAPI + Uvicorn)
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartdine_backend
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    environment:
+      - PROJECT_NAME=SmartDine
+      - ENVIRONMENT=production
+      - DEBUG=False
+      - SECRET_KEY=smartdine-super-production-jwt-token-secret-key-2026
+      - DATABASE_URL=mysql+pymysql://smartdine_user:smartdine_password@db:3306/smartdine
+      - REDIS_URL=redis://redis:6379/0
+      - BASE_URL=http://localhost
+      - UPLOAD_DIR=/app/uploads
+      - QR_DIR=/app/generated_qr
+    volumes:
+      - smartdine_uploads:/app/uploads
+      - smartdine_qr:/app/generated_qr
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - smartdine_network
+
+  # ----------------------------------------------------------------------------
+  # 2. Database Service (MySQL 8.0)
+  # ----------------------------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: smartdine_mysql
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword2026
+      MYSQL_DATABASE: smartdine
+      MYSQL_USER: smartdine_user
+      MYSQL_PASSWORD: smartdine_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - smartdine_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword2026"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - smartdine_network
+
+  # ----------------------------------------------------------------------------
+  # 3. Redis Cache & Real-time PubSub
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: smartdine_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - smartdine_redis_data:/data
+    networks:
+      - smartdine_network
+
+  # ----------------------------------------------------------------------------
+  # 4. Frontend & Reverse Proxy (Nginx)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: smartdine_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - smartdine_network
+
+volumes:
+  smartdine_mysql_data:
+  smartdine_redis_data:
+  smartdine_uploads:
+  smartdine_qr:
+
+networks:
+  smartdine_network:
+    driver: bridge

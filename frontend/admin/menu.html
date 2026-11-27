@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu & Dish Management – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .addon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 0.15rem;
+    }
+    .addon-pill-price {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .addon-checkbox-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      user-select: none;
+    }
+    .addon-checkbox-card:hover {
+      border-color: var(--primary);
+    }
+    .addon-checkbox-card input[type="checkbox"] {
+      margin-right: 0.5rem;
+      accent-color: var(--primary);
+    }
+    .addons-selection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 0.25rem;
+      margin-top: 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+    .custom-addon-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔥</div>
+        <div>
+          <div class="sidebar-title">SmartDine</div>
+          <div class="sidebar-sub">Restaurant Admin</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/index.html" class="nav-link">📊 Overview</a>
+        <a href="/admin/tables.html" class="nav-link">🪑 Tables & QR Codes</a>
+        <a href="/admin/menu.html" class="nav-link active">🍽️ Menu & Dishes</a>
+        <a href="/admin/orders.html" class="nav-link">🧾 Orders & History</a>
+        <a href="/admin/staff.html" class="nav-link">👥 Staff & Roles</a>
+        <a href="/admin/inventory.html" class="nav-link">📦 Raw Inventory</a>
+        <a href="/admin/analytics.html" class="nav-link">📈 Analytics</a>
+        <a href="/admin/settings.html" class="nav-link">⚙️ Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <span id="nav-user-name" class="user-snippet-name">Admin</span>
+          <span id="nav-user-role" class="user-snippet-role">Manager</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">Exit</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <h2 class="page-title">Digital Menu & Add-ons Management</h2>
+        </div>
+        <div class="topbar-right" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="openAddCategoryModal()">
+            + New Category
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="openManageAddonsModal()">
+            ✨ Manage Add-ons
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openAddDishModal()">
+            + Add Food Item
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Top Cards: Categories & Add-ons Overview -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+          <!-- Categories Card -->
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h4>Menu Categories</h4>
+              <button class="btn btn-secondary btn-sm" onclick="openAddCategoryModal()">+ Add</button>
+            </div>
+            <div id="admin-categories-pills" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <!-- Categories loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- Add-ons Card -->
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h4>Restaurant Add-ons & Extras</h4>
+              <button class="btn btn-secondary btn-sm" onclick="openManageAddonsModal()">+ Manage</button>
+            </div>
+            <div id="admin-addons-pills" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <!-- Addons loaded dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Dishes Table -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h4 style="margin: 0;">Food Items List</h4>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Manage dishes, portion sizes, prices, and attached add-ons</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <span id="dishes-count-badge" class="badge badge-accepted">0 Items</span>
+              <button class="btn btn-primary btn-sm" onclick="openAddDishModal()">+ Add New Dish</button>
+            </div>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Dish Name</th>
+                  <th>Category</th>
+                  <th>Base Price</th>
+                  <th>Available Add-ons</th>
+                  <th>Diet</th>
+                  <th>Availability</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dishes-tbody">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div id="add-category-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4 style="color: #FFFFFF;">Create Menu Category</h4>
+        <button class="modal-close" onclick="closeAddCategoryModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Category Name</label>
+          <input type="text" id="new-cat-name" class="form-control" placeholder="e.g. Sourdough Pizzas, Desserts" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description (Optional)</label>
+          <textarea id="new-cat-desc" class="form-control" placeholder="Category subheading..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddCategoryModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddCategory()">Save Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Add-ons Modal -->
+  <div id="manage-addons-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 600px;">
+      <div class="modal-header">
+        <h4 style="color: #FFFFFF;">Manage Restaurant Add-ons</h4>
+        <button class="modal-close" onclick="closeManageAddonsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 1.25rem;">
+          <h5 style="color: var(--primary); margin-bottom: 0.5rem;">+ Add New Add-on</h5>
+          <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.5rem; align-items: end;">
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label" style="font-size: 0.75rem;">Add-on Name</label>
+              <input type="text" id="standalone-addon-name" class="form-control" placeholder="e.g. Extra Cheddar Cheese" />
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label" style="font-size: 0.75rem;">Price (INR ₹)</label>
+              <input type="number" step="0.5" id="standalone-addon-price" class="form-control" placeholder="50.00" />
+            </div>
+            <button class="btn btn-primary" onclick="submitCreateStandaloneAddon()" style="height: 42px;">Save</button>
+          </div>
+        </div>
+
+        <h5 style="color: #FFFFFF; margin-bottom: 0.5rem;">All Existing Add-ons</h5>
+        <div id="modal-addons-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeManageAddonsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Dish Modal (With Add-ons & Portion Sizes) -->
+  <div id="add-dish-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 680px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h4 style="color: #FFFFFF;">Add Food Item (With Add-ons)</h4>
+        <button class="modal-close" onclick="closeAddDishModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Basic Dish Info -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Dish Name *</label>
+            <input type="text" id="new-dish-name" class="form-control" placeholder="e.g. Smoked BBQ Ribs" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="new-dish-category" class="form-control" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="new-dish-desc" class="form-control" rows="2" placeholder="Ingredients and flavor profile..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Base Price (INR ₹) *</label>
+            <input type="number" step="0.5" id="new-dish-price" class="form-control" placeholder="350.00" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preparation Time (Minutes)</label>
+            <input type="number" id="new-dish-prep-time" class="form-control" value="15" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Image URL or Upload</label>
+          <input type="text" id="new-dish-image-url" class="form-control" placeholder="https://... or choose image file below" />
+          <input type="file" id="dish-image-file" class="form-control" style="margin-top: 0.5rem;" accept="image/*" onchange="uploadDishImage(this, 'new-dish-image-url')" />
+        </div>
+
+        <div style="display: flex; gap: 1.5rem; margin: 1rem 0; padding: 0.75rem; background: var(--bg-surface-elevated); border-radius: var(--radius-md);">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-main);">
+            <input type="checkbox" id="new-dish-is-veg" checked /> 🟢 Vegetarian Dish
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-main);">
+            <input type="checkbox" id="new-dish-is-bestseller" /> ★ Mark Bestseller
+          </label>
+        </div>
+
+        <!-- Add-ons Selection Section -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="form-label" style="font-weight: 700; color: var(--primary); margin: 0;">
+              ✨ Select Add-ons Available For This Dish
+            </label>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Check all that apply</span>
+          </div>
+
+          <div id="new-dish-addons-selector" class="addons-selection-grid">
+            <!-- Addon checkboxes loaded dynamically -->
+          </div>
+
+          <!-- Quick Create Custom Add-on for this dish -->
+          <div style="margin-top: 0.85rem; padding: 0.75rem; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">+ Add a brand new Add-on right now:</span>
+            <div class="custom-addon-row">
+              <input type="text" id="quick-new-addon-name" class="form-control" placeholder="Add-on Name (e.g. Extra Truffle Mayo)" style="font-size: 0.85rem;" />
+              <input type="number" step="0.5" id="quick-new-addon-price" class="form-control" placeholder="Price ₹" style="width: 110px; font-size: 0.85rem;" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomAddonRow('new-dish')">+ Add</button>
+            </div>
+            <div id="new-dish-custom-addons-list" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddDishModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddDish()">Save Dish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Dish Modal -->
+  <div id="edit-dish-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 680px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h4 style="color: #FFFFFF;">Edit Food Item & Add-ons</h4>
+        <button class="modal-close" onclick="closeEditDishModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-dish-id" />
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Dish Name *</label>
+            <input type="text" id="edit-dish-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="edit-dish-category" class="form-control" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="edit-dish-desc" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Base Price (INR ₹) *</label>
+            <input type="number" step="0.5" id="edit-dish-price" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preparation Time (Minutes)</label>
+            <input type="number" id="edit-dish-prep-time" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Image URL</label>
+          <input type="text" id="edit-dish-image-url" class="form-control" />
+          <input type="file" id="edit-dish-image-file" class="form-control" style="margin-top: 0.5rem;" accept="image/*" onchange="uploadDishImage(this, 'edit-dish-image-url')" />
+        </div>
+
+        <div style="display: flex; gap: 1.5rem; margin: 1rem 0; padding: 0.75rem; background: var(--bg-surface-elevated); border-radius: var(--radius-md);">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-main);">
+            <input type="checkbox" id="edit-dish-is-veg" /> 🟢 Vegetarian Dish
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-main);">
+            <input type="checkbox" id="edit-dish-is-bestseller" /> ★ Mark Bestseller
+          </label>
+        </div>
+
+        <!-- Add-ons Selection for Edit -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+          <label class="form-label" style="font-weight: 700; color: var(--primary);">
+            ✨ Manage Available Add-ons For This Dish
+          </label>
+          <div id="edit-dish-addons-selector" class="addons-selection-grid">
+            <!-- Addon checkboxes -->
+          </div>
+
+          <!-- Quick Create Custom Add-on for edit -->
+          <div style="margin-top: 0.85rem; padding: 0.75rem; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">+ Add a new Add-on:</span>
+            <div class="custom-addon-row">
+              <input type="text" id="edit-quick-addon-name" class="form-control" placeholder="Add-on Name" style="font-size: 0.85rem;" />
+              <input type="number" step="0.5" id="edit-quick-addon-price" class="form-control" placeholder="Price ₹" style="width: 110px; font-size: 0.85rem;" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomAddonRow('edit-dish')">+ Add</button>
+            </div>
+            <div id="edit-dish-custom-addons-list" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeEditDishModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditDish()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    let categories = [];
+    let dishes = [];
+    let allAddons = [];
+    let stagedCustomAddonsNew = [];
+    let stagedCustomAddonsEdit = [];
+
+    async function initMenuPage() {
+      if (!Auth.requireAuth(["restaurant_admin", "super_admin"])) return;
+      await loadMenuData();
+    }
+
+    async function loadMenuData() {
+      try {
+        [categories, dishes, allAddons] = await Promise.all([
+          API.get("/api/categories"),
+          API.get("/api/menu"),
+          API.get("/api/menu/addons")
+        ]);
+        renderCategoriesPills();
+        renderAddonsPills();
+        renderDishesTable();
+        populateCategoryDropdowns();
+      } catch (err) {
+        showToast("Error loading menu: " + err.message, "error");
+      }
+    }
+
+    function renderCategoriesPills() {
+      const container = document.getElementById("admin-categories-pills");
+      if (!container) return;
+      if (categories.length === 0) {
+        container.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem;">No categories yet.</span>`;
+        return;
+      }
+      container.innerHTML = categories.map(c => `
+        <div style="background-color: var(--bg-surface-elevated); border: 1px solid var(--border-color); padding: 0.35rem 0.75rem; border-radius: var(--radius-full); font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+          <span>${c.name}</span>
+          <button onclick="deleteCategory(${c.id})" style="background: transparent; color: var(--text-muted); font-size: 0.95rem; border: none; cursor: pointer;" title="Delete">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAddonsPills() {
+      const container = document.getElementById("admin-addons-pills");
+      if (!container) return;
+      if (allAddons.length === 0) {
+        container.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem;">No add-ons created yet.</span>`;
+        return;
+      }
+      container.innerHTML = allAddons.map(a => `
+        <span class="addon-pill">
+          ${a.name} <span class="addon-pill-price">+₹${parseFloat(a.price).toFixed(2)}</span>
+          <button onclick="deleteAddon(${a.id})" style="background: transparent; color: var(--text-muted); border: none; cursor: pointer; font-size: 0.9rem;" title="Delete">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function renderDishesTable() {
+      const tbody = document.getElementById("dishes-tbody");
+      const badge = document.getElementById("dishes-count-badge");
+      if (badge) badge.textContent = `${dishes.length} Items`;
+
+      if (dishes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No dishes added yet. Click "+ Add Food Item" above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = dishes.map(d => {
+        const cat = categories.find(c => c.id === d.category_id);
+        const img = d.image_url || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100";
+        
+        // Addons pills for this dish
+        let addonsHtml = `<span style="color: var(--text-muted); font-size: 0.75rem;">None</span>`;
+        if (d.addons && d.addons.length > 0) {
+          addonsHtml = d.addons.map(a => `
+            <span class="addon-pill" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;">
+              ${a.name} <span class="addon-pill-price">+₹${parseFloat(a.price).toFixed(0)}</span>
+            </span>
+          `).join('');
+        }
+
+        return `
+          <tr>
+            <td><img src="${img}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'" /></td>
+            <td>
+              <b>${d.name}</b>
+              ${d.is_bestseller ? '<span class="badge badge-pending" style="font-size: 0.65rem; margin-left: 0.35rem;">★ BESTSELLER</span>' : ''}
+              <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${d.description || ''}</div>
+            </td>
+            <td>${cat ? cat.name : 'Unknown'}</td>
+            <td style="font-weight: 700; color: var(--primary);">₹${parseFloat(d.base_price).toFixed(2)}</td>
+            <td style="max-width: 220px;">${addonsHtml}</td>
+            <td>${d.is_veg ? '<span class="badge badge-served">VEG</span>' : '<span class="badge badge-cancelled">NON-VEG</span>'}</td>
+            <td>
+              <button class="btn btn-sm ${d.is_available ? 'btn-success' : 'btn-danger'}" onclick="toggleAvailability(${d.id}, ${d.is_available})">
+                ${d.is_available ? 'Available' : 'Sold Out'}
+              </button>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.35rem;">
+                <button class="btn btn-secondary btn-sm" onclick="openEditDishModal(${d.id})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteDish(${d.id})">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateCategoryDropdowns() {
+      const selectNew = document.getElementById("new-dish-category");
+      const selectEdit = document.getElementById("edit-dish-category");
+      const optionsHtml = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      if (selectNew) selectNew.innerHTML = optionsHtml;
+      if (selectEdit) selectEdit.innerHTML = optionsHtml;
+    }
+
+    function renderAddonsCheckboxes(containerId, selectedAddonIds = []) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (allAddons.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1/-1; padding: 0.5rem; color: var(--text-muted); font-size: 0.8rem;">No existing add-ons. Create one below!</div>`;
+        return;
+      }
+      container.innerHTML = allAddons.map(a => {
+        const isChecked = selectedAddonIds.includes(a.id);
+        return `
+          <label class="addon-checkbox-card">
+            <span style="font-size: 0.8rem; display: flex; align-items: center;">
+              <input type="checkbox" value="${a.id}" ${isChecked ? 'checked' : ''} class="${containerId}-cb" />
+              ${a.name}
+            </span>
+            <span style="color: var(--primary); font-weight: 700; font-size: 0.8rem;">+₹${parseFloat(a.price).toFixed(0)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function addCustomAddonRow(mode) {
+      const nameInput = document.getElementById(mode === 'new-dish' ? 'quick-new-addon-name' : 'edit-quick-addon-name');
+      const priceInput = document.getElementById(mode === 'new-dish' ? 'quick-new-addon-price' : 'edit-quick-addon-price');
+      const listContainer = document.getElementById(mode === 'new-dish' ? 'new-dish-custom-addons-list' : 'edit-dish-custom-addons-list');
+
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+
+      if (!name || isNaN(price) || price < 0) {
+        showToast("Enter valid add-on name and price", "warning");
+        return;
+      }
+
+      const addonObj = { name, price: price, is_available: true };
+      if (mode === 'new-dish') {
+        stagedCustomAddonsNew.push(addonObj);
+        renderStagedCustomAddons('new-dish');
+      } else {
+        stagedCustomAddonsEdit.push(addonObj);
+        renderStagedCustomAddons('edit-dish');
+      }
+
+      nameInput.value = "";
+      priceInput.value = "";
+      showToast(`Added custom add-on "${name}" (+₹${price})`, "info");
+    }
+
+    function renderStagedCustomAddons(mode) {
+      const listContainer = document.getElementById(mode === 'new-dish' ? 'new-dish-custom-addons-list' : 'edit-dish-custom-addons-list');
+      const list = mode === 'new-dish' ? stagedCustomAddonsNew : stagedCustomAddonsEdit;
+      if (!listContainer) return;
+      listContainer.innerHTML = list.map((a, idx) => `
+        <span class="addon-pill" style="background: var(--primary-muted); border-color: var(--primary);">
+          ✨ ${a.name} (+₹${a.price})
+          <button type="button" onclick="removeStagedAddon('${mode}', ${idx})" style="background: transparent; color: var(--text-muted); border: none; cursor: pointer;">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function removeStagedAddon(mode, index) {
+      if (mode === 'new-dish') {
+        stagedCustomAddonsNew.splice(index, 1);
+        renderStagedCustomAddons('new-dish');
+      } else {
+        stagedCustomAddonsEdit.splice(index, 1);
+        renderStagedCustomAddons('edit-dish');
+      }
+    }
+
+    // Modal Control Functions
+    function openAddCategoryModal() {
+      document.getElementById("add-category-modal").classList.add("active");
+    }
+    function closeAddCategoryModal() {
+      document.getElementById("add-category-modal").classList.remove("active");
+    }
+
+    function openManageAddonsModal() {
+      renderModalAddonsList();
+      document.getElementById("manage-addons-modal").classList.add("active");
+    }
+    function closeManageAddonsModal() {
+      document.getElementById("manage-addons-modal").classList.remove("active");
+    }
+
+    function renderModalAddonsList() {
+      const container = document.getElementById("modal-addons-list");
+      if (!container) return;
+      if (allAddons.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No add-ons yet.</p>`;
+        return;
+      }
+      container.innerHTML = allAddons.map(a => `
+        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface-elevated); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <span style="font-weight: 600;">${a.name}</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="color: var(--primary); font-weight: 700;">₹${parseFloat(a.price).toFixed(2)}</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteAddon(${a.id})" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitCreateStandaloneAddon() {
+      const name = document.getElementById("standalone-addon-name").value.trim();
+      const price = parseFloat(document.getElementById("standalone-addon-price").value);
+      if (!name || isNaN(price) || price < 0) {
+        return showToast("Enter a valid name and price", "warning");
+      }
+      try {
+        await API.post("/api/menu/addons", { name, price, is_available: true });
+        showToast(`Created add-on "${name}"!`, "success");
+        document.getElementById("standalone-addon-name").value = "";
+        document.getElementById("standalone-addon-price").value = "";
+        await loadMenuData();
+        renderModalAddonsList();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteAddon(addonId) {
+      if (!confirm("Are you sure you want to delete this add-on?")) return;
+      try {
+        await API.delete(`/api/menu/addons/${addonId}`);
+        showToast("Add-on deleted", "info");
+        await loadMenuData();
+        renderModalAddonsList();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function openAddDishModal() {
+      stagedCustomAddonsNew = [];
+      renderStagedCustomAddons('new-dish');
+      renderAddonsCheckboxes('new-dish-addons-selector');
+      document.getElementById("add-dish-modal").classList.add("active");
+    }
+    function closeAddDishModal() {
+      document.getElementById("add-dish-modal").classList.remove("active");
+    }
+
+    function openEditDishModal(dishId) {
+      const dish = dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      document.getElementById("edit-dish-id").value = dish.id;
+      document.getElementById("edit-dish-name").value = dish.name;
+      document.getElementById("edit-dish-category").value = dish.category_id;
+      document.getElementById("edit-dish-desc").value = dish.description || "";
+      document.getElementById("edit-dish-price").value = dish.base_price;
+      document.getElementById("edit-dish-prep-time").value = dish.preparation_time_minutes || 15;
+      document.getElementById("edit-dish-image-url").value = dish.image_url || "";
+      document.getElementById("edit-dish-is-veg").checked = dish.is_veg;
+      document.getElementById("edit-dish-is-bestseller").checked = dish.is_bestseller;
+
+      const currentAddonIds = (dish.addons || []).map(a => a.id);
+      renderAddonsCheckboxes('edit-dish-addons-selector', currentAddonIds);
+      stagedCustomAddonsEdit = [];
+      renderStagedCustomAddons('edit-dish');
+
+      document.getElementById("edit-dish-modal").classList.add("active");
+    }
+    function closeEditDishModal() {
+      document.getElementById("edit-dish-modal").classList.remove("active");
+    }
+
+    async function submitAddCategory() {
+      const name = document.getElementById("new-cat-name").value.trim();
+      const desc = document.getElementById("new-cat-desc").value.trim();
+      if (!name) return showToast("Enter category name", "warning");
+
+      try {
+        await API.post("/api/categories", { name, description: desc });
+        showToast("Category created!", "success");
+        closeAddCategoryModal();
+        document.getElementById("new-cat-name").value = "";
+        document.getElementById("new-cat-desc").value = "";
+        loadMenuData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteCategory(catId) {
+      if (!confirm("Are you sure? Dishes in this category will also be affected.")) return;
+      try {
+        await API.delete(`/api/categories/${catId}`);
+        showToast("Category deleted", "info");
+        loadMenuData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function uploadDishImage(input, targetInputId) {
+      if (!input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await API.post("/api/menu/upload-image", formData);
+        document.getElementById(targetInputId).value = res.image_url;
+        showToast("Image uploaded successfully!", "success");
+      } catch (err) {
+        showToast("Upload failed: " + err.message, "error");
+      }
+    }
+
+    async function submitAddDish() {
+      const name = document.getElementById("new-dish-name").value.trim();
+      const catId = parseInt(document.getElementById("new-dish-category").value, 10);
+      const desc = document.getElementById("new-dish-desc").value.trim();
+      const price = parseFloat(document.getElementById("new-dish-price").value);
+      const prepTime = parseInt(document.getElementById("new-dish-prep-time").value, 10) || 15;
+      const imgUrl = document.getElementById("new-dish-image-url").value.trim();
+      const isVeg = document.getElementById("new-dish-is-veg").checked;
+      const isBestseller = document.getElementById("new-dish-is-bestseller").checked;
+
+      if (!name || isNaN(price)) return showToast("Enter valid dish name and price", "warning");
+
+      // Gather checked existing addon IDs
+      const checkedBoxes = document.querySelectorAll(".new-dish-addons-selector-cb:checked");
+      const addonIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value, 10));
+
+      try {
+        await API.post("/api/menu", {
+          category_id: catId,
+          name: name,
+          description: desc,
+          base_price: price,
+          is_veg: isVeg,
+          is_bestseller: isBestseller,
+          image_url: imgUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400",
+          preparation_time_minutes: prepTime,
+          addon_ids: addonIds,
+          new_addons: stagedCustomAddonsNew
+        });
+
+        showToast(`Successfully added dish "${name}" with add-ons!`, "success");
+        closeAddDishModal();
+        loadMenuData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function submitEditDish() {
+      const dishId = parseInt(document.getElementById("edit-dish-id").value, 10);
+      const name = document.getElementById("edit-dish-name").value.trim();
+      const catId = parseInt(document.getElementById("edit-dish-category").value, 10);
+      const desc = document.getElementById("edit-dish-desc").value.trim();
+      const price = parseFloat(document.getElementById("edit-dish-price").value);
+      const prepTime = parseInt(document.getElementById("edit-dish-prep-time").value, 10) || 15;
+      const imgUrl = document.getElementById("edit-dish-image-url").value.trim();
+      const isVeg = document.getElementById("edit-dish-is-veg").checked;
+      const isBestseller = document.getElementById("edit-dish-is-bestseller").checked;
+
+      if (!name || isNaN(price)) return showToast("Enter valid dish name and price", "warning");
+
+      const checkedBoxes = document.querySelectorAll(".edit-dish-addons-selector-cb:checked");
+      const addonIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value, 10));
+
+      try {
+        await API.put(`/api/menu/${dishId}`, {
+          category_id: catId,
+          name: name,
+          description: desc,
+          base_price: price,
+          is_veg: isVeg,
+          is_bestseller: isBestseller,
+          image_url: imgUrl,
+          preparation_time_minutes: prepTime,
+          addon_ids: addonIds,
+          new_addons: stagedCustomAddonsEdit
+        });
+
+        showToast(`Updated "${name}" successfully!`, "success");
+        closeEditDishModal();
+        loadMenuData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function toggleAvailability(dishId, currentVal) {
+      try {
+        await API.put(`/api/menu/${dishId}`, { is_available: !currentVal });
+        showToast("Availability updated", "info");
+        loadMenuData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteDish(dishId) {
+      if (!confirm("Delete this food item from the menu?")) return;
+      try {
+        await API.delete(`/api/menu/${dishId}`);
+        showToast("Dish deleted", "info");
+        loadMenuData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initMenuPage);
+  </script>
+</body>
+</html>

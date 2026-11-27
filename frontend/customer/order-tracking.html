@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Live Order Tracking – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/customer.css" />
+  <style>
+    .tracking-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+    .status-hero-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.5rem;
+      animation: floatIcon 2.5s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .countdown-timer-box {
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      display: inline-block;
+      font-family: monospace;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 2px;
+    }
+
+    /* Timeline Stepper */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+      text-align: left;
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background-color: var(--border-color);
+    }
+    .timeline-step {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -2rem;
+      top: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--bg-surface-elevated);
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      z-index: 2;
+    }
+    .timeline-step.completed .timeline-dot {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+    .timeline-step.active .timeline-dot {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+    .timeline-step.active .step-title {
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .step-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="customer-app">
+    <!-- Top Header -->
+    <header class="customer-header">
+      <div class="restaurant-bar">
+        <div class="brand-info">
+          <button onclick="goBackToMenu()" style="background: transparent; color: var(--text-main); font-size: 1.25rem; padding: 0.25rem;">
+            ←
+          </button>
+          <div>
+            <div id="track-restaurant-name" class="brand-title">The Charcoal Flame</div>
+            <div id="track-table-badge" style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">Table 1</div>
+          </div>
+        </div>
+        <div id="live-connection-indicator" style="font-size: 0.75rem; color: var(--success); font-weight: 700;">
+          ● LIVE
+        </div>
+      </div>
+    </header>
+
+    <main style="padding: 1.25rem;">
+      <div class="responsive-two-col">
+        <!-- Left Column: Hero Status Card & Actions -->
+        <div>
+          <!-- Hero Status Card -->
+          <div class="tracking-card">
+            <div id="status-icon" class="status-hero-icon">⏳</div>
+            <h2 id="status-heading" style="color: #FFFFFF; margin-bottom: 0.25rem;">Order Sent to Kitchen</h2>
+            <p id="status-sub" style="font-size: 0.85rem; color: var(--text-muted);">
+              Our kitchen staff is reviewing your ticket.
+            </p>
+
+            <div id="timer-container" style="display: none;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Estimated Ready In</div>
+              <div id="countdown-timer" class="countdown-timer-box">18:45</div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
+            <button class="btn btn-secondary btn-block" onclick="goBackToMenu()">
+              + Order Additional Dishes
+            </button>
+            <button class="btn btn-primary btn-block" onclick="goToBill()">
+              View Table Bill & Pay
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Preparation Progress & Ticket Details -->
+        <div>
+          <!-- Live Stepper Timeline -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <h4 style="margin-bottom: 1rem; color: #FFFFFF;">Preparation Progress</h4>
+            <div class="timeline">
+              <div id="step-pending" class="timeline-step completed">
+                <div class="timeline-dot">1</div>
+                <div class="step-title">Order Placed</div>
+                <div class="step-desc">Received by restaurant ordering system</div>
+              </div>
+              <div id="step-accepted" class="timeline-step">
+                <div class="timeline-dot">2</div>
+                <div class="step-title">Kitchen Accepted</div>
+                <div class="step-desc">Chef assigned and ingredients prepared</div>
+              </div>
+              <div id="step-preparing" class="timeline-step">
+                <div class="timeline-dot">3</div>
+                <div class="step-title">Cooking in Progress</div>
+                <div class="step-desc">Dishes are on the flame & grill</div>
+              </div>
+              <div id="step-ready" class="timeline-step">
+                <div class="timeline-dot">4</div>
+                <div class="step-title">Ready for Pickup</div>
+                <div class="step-desc">Plated and waiting for waiter delivery</div>
+              </div>
+              <div id="step-served" class="timeline-step">
+                <div class="timeline-dot">5</div>
+                <div class="step-title">Served to Table</div>
+                <div class="step-desc">Bon appétit! Enjoy your freshly made dishes</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ordered Items Summary -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h4 style="color: #FFFFFF;">Ticket Details</h4>
+              <span id="order-number-badge" style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">#ORD</span>
+            </div>
+            <div id="ordered-items-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <!-- Loaded dynamically -->
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-color); font-weight: 800;">
+              <span>Total Paid / Payable</span>
+              <span id="order-total-amount" style="color: var(--primary);">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/websocket.js"></script>
+  <script>
+    let orderId = null;
+    let token = null;
+    let orderData = null;
+    let ws = null;
+    let countdownSecs = 1200; // 20m default
+
+    function goBackToMenu() {
+      window.location.href = `/customer/menu.html?token=${token}`;
+    }
+
+    function goToBill() {
+      window.location.href = `/customer/bill.html?token=${token}`;
+    }
+
+    async function initTracker() {
+      const params = new URLSearchParams(window.location.search);
+      orderId = params.get("order_id");
+      token = params.get("token");
+
+      if (!orderId) {
+        showToast("No order ID provided.", "error");
+        return;
+      }
+
+      await loadOrder();
+      startWebSocket();
+    }
+
+    async function loadOrder() {
+      try {
+        orderData = await API.get(`/api/orders/${orderId}`, { table_token: token });
+        renderOrderUI(orderData);
+      } catch (err) {
+        showToast("Error loading order status: " + err.message, "error");
+      }
+    }
+
+    function renderOrderUI(o) {
+      document.getElementById("order-number-badge").textContent = o.order_number;
+      document.getElementById("track-table-badge").textContent = `Table ${o.table_number || ''}`;
+      document.getElementById("order-total-amount").textContent = `₹${parseFloat(o.total_amount).toFixed(2)}`;
+
+      // Render items
+      const listEl = document.getElementById("ordered-items-list");
+      listEl.innerHTML = o.items.map(it => `
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <div>
+            <span style="font-weight: 700; color: #FFFFFF;">${it.quantity}x ${it.item_name}</span>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">${it.variant_name || ''} • ${it.spice_level}</div>
+          </div>
+          <span style="font-weight: 600;">₹${parseFloat(it.subtotal).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      // Status Stepper updates
+      const steps = ["pending", "accepted", "preparing", "ready", "served"];
+      const currentIdx = steps.indexOf(o.status);
+
+      steps.forEach((s, idx) => {
+        const stepEl = document.getElementById(`step-${s}`);
+        if (!stepEl) return;
+        stepEl.classList.remove("completed", "active");
+
+        if (idx < currentIdx) {
+          stepEl.classList.add("completed");
+        } else if (idx === currentIdx) {
+          stepEl.classList.add("active");
+        }
+      });
+
+      // Update hero banner texts
+      const iconEl = document.getElementById("status-icon");
+      const headEl = document.getElementById("status-heading");
+      const subEl = document.getElementById("status-sub");
+      const timerBox = document.getElementById("timer-container");
+
+      if (o.status === "pending") {
+        iconEl.textContent = "⏳";
+        headEl.textContent = "Order Placed";
+        subEl.textContent = "Waiting for the kitchen to accept your order.";
+        timerBox.style.display = "none";
+      } else if (o.status === "accepted") {
+        iconEl.textContent = "👨‍🍳";
+        headEl.textContent = "Kitchen Accepted";
+        subEl.textContent = `Estimated prep time: ${o.estimated_prep_time || 20} minutes.`;
+        timerBox.style.display = "block";
+      } else if (o.status === "preparing") {
+        iconEl.textContent = "🔥";
+        headEl.textContent = "Cooking in Progress";
+        subEl.textContent = "Your delicious dishes are sizzling on the grill!";
+        timerBox.style.display = "block";
+      } else if (o.status === "ready") {
+        iconEl.textContent = "🔔";
+        headEl.textContent = "Food Ready!";
+        subEl.textContent = "The waiter has been notified and is bringing your food.";
+        timerBox.style.display = "none";
+      } else if (o.status === "served") {
+        iconEl.textContent = "✨";
+        headEl.textContent = "Enjoy Your Meal!";
+        subEl.textContent = "Your food has been served. Have a wonderful dining experience.";
+        timerBox.style.display = "none";
+      } else if (o.status === "cancelled") {
+        iconEl.textContent = "❌";
+        headEl.textContent = "Order Cancelled";
+        subEl.textContent = o.cancel_reason || "This order was cancelled by staff.";
+        timerBox.style.display = "none";
+      }
+    }
+
+    function startWebSocket() {
+      if (!orderData) return;
+      ws = new SmartDineSocket(orderData.restaurant_id, {
+        role: "guest",
+        orderId: orderData.id,
+        tableId: orderData.table_id
+      });
+
+      const handleUpdate = (data) => {
+        if (data.order_id === orderData.id || data.status) {
+          showToast(`Order status updated: ${data.status.toUpperCase()}`, "info");
+          loadOrder();
+        }
+      };
+
+      ws.on("order_accepted", handleUpdate);
+      ws.on("order_preparing", handleUpdate);
+      ws.on("order_ready", handleUpdate);
+      ws.on("order_served", handleUpdate);
+      ws.on("order_cancelled", handleUpdate);
+    }
+
+    document.addEventListener("DOMContentLoaded", initTracker);
+  </script>
+</body>
+</html>

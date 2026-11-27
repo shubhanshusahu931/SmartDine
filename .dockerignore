@@ -1,0 +1,30 @@
+# Git and Version Control
+.git/
+.gitignore
+
+# Python Bytecode and Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.env
+
+# SQLite local databases
+*.db
+*.sqlite3
+
+# Test artifacts
+.pytest_cache/
+pytest-cache-files-*/
+.coverage
+htmlcov/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS specific files
+.DS_Store
+Thumbs.db

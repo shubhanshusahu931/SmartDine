@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Table & Floor Management – SmartDine</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .status-select {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.6rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-select:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔥</div>
+        <div>
+          <div class="sidebar-title">SmartDine</div>
+          <div class="sidebar-sub">Restaurant Admin</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/index.html" class="nav-link">📊 Overview</a>
+        <a href="/admin/tables.html" class="nav-link active">🪑 Tables & QR Codes</a>
+        <a href="/admin/menu.html" class="nav-link">🍽️ Menu & Dishes</a>
+        <a href="/admin/orders.html" class="nav-link">🧾 Orders & History</a>
+        <a href="/admin/staff.html" class="nav-link">👥 Staff & Roles</a>
+        <a href="/admin/inventory.html" class="nav-link">📦 Raw Inventory</a>
+        <a href="/admin/analytics.html" class="nav-link">📈 Analytics</a>
+        <a href="/admin/settings.html" class="nav-link">⚙️ Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <span id="nav-user-name" class="user-snippet-name">Admin</span>
+          <span id="nav-user-role" class="user-snippet-role">Manager</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">Exit</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <h2 class="page-title">Table Floor & QR Management</h2>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-primary btn-sm" onclick="openAddTableModal()">
+            + Add Restaurant Table
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Tables Card -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h4 style="margin: 0;">All Restaurant Tables</h4>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Change table status (Available, Occupied, Reserved) or generate QR codes</span>
+            </div>
+            <span id="tables-count-badge" class="badge badge-accepted">0 Tables Active</span>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>QR Code</th>
+                  <th>Table #</th>
+                  <th>Floor / Area</th>
+                  <th>Capacity</th>
+                  <th>Table Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tables-tbody">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Online Table Reservations Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+              <h4 style="margin: 0;">Online Table Reservations</h4>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Bookings placed by customers from the website</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadReservations()">Refresh</button>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Booking #</th>
+                  <th>Customer Name</th>
+                  <th>Phone / Email</th>
+                  <th>Guests</th>
+                  <th>Date & Time</th>
+                  <th>Assigned Table</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-tbody">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Table Modal -->
+  <div id="add-table-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4 style="color: #FFFFFF;">Add Restaurant Table</h4>
+        <button class="modal-close" onclick="closeAddTableModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Table Number / Identifier</label>
+          <input type="text" id="new-table-number" class="form-control" placeholder="e.g. Table 9, Rooftop 3, VIP-1" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Seating Capacity</label>
+          <input type="number" id="new-table-capacity" class="form-control" value="4" min="1" max="50" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Floor / Dining Area</label>
+          <select id="new-table-floor" class="form-control">
+            <option value="Main Dining Area">Main Dining Area</option>
+            <option value="Patio & Terrace">Patio & Terrace</option>
+            <option value="Rooftop Sky Lounge">Rooftop Sky Lounge</option>
+            <option value="Private VIP Dining Suite">Private VIP Dining Suite</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddTableModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddTable()">Generate QR & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    let tablesList = [];
+    let reservationsList = [];
+
+    async function initPage() {
+      if (!Auth.requireAuth(["restaurant_admin", "super_admin"])) return;
+      await Promise.all([loadTables(), loadReservations()]);
+    }
+
+    async function loadTables() {
+      try {
+        tablesList = await API.get("/api/tables");
+        renderTablesTable();
+      } catch (err) {
+        showToast("Error loading tables: " + err.message, "error");
+      }
+    }
+
+    async function loadReservations() {
+      try {
+        reservationsList = await API.get("/api/reservations");
+        renderReservationsTable();
+      } catch (err) {
+        console.error("Error loading reservations:", err);
+      }
+    }
+
+    function renderTablesTable() {
+      const tbody = document.getElementById("tables-tbody");
+      const badge = document.getElementById("tables-count-badge");
+      if (badge) badge.textContent = `${tablesList.length} Tables Active`;
+
+      if (tablesList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tables created yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tablesList.map(t => {
+        const qrImg = `/api/qr/image/${t.id}?t=${encodeURIComponent(t.qr_code_token)}`;
+        return `
+          <tr>
+            <td>
+              <a href="${qrImg}" target="_blank" title="View Full QR Code">
+                <img src="${qrImg}" alt="QR" style="width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--border-color); background: #FFF;" onerror="this.src='/assets/images/logo.png'" />
+              </a>
+            </td>
+            <td><b>${t.table_number}</b></td>
+            <td>${t.floor}</td>
+            <td>${t.capacity} Guests</td>
+            <td>
+              <select class="status-select" onchange="changeTableStatus(${t.id}, this.value)">
+                <option value="available" ${t.status === 'available' ? 'selected' : ''}>🟢 Available</option>
+                <option value="occupied" ${t.status === 'occupied' ? 'selected' : ''}>🔴 Occupied</option>
+                <option value="reserved" ${t.status === 'reserved' ? 'selected' : ''}>🟡 Reserved</option>
+                <option value="ordering" ${t.status === 'ordering' ? 'selected' : ''}>📋 Ordering</option>
+                <option value="preparing" ${t.status === 'preparing' ? 'selected' : ''}>🍳 Preparing</option>
+                <option value="ready" ${t.status === 'ready' ? 'selected' : ''}>🔔 Ready</option>
+                <option value="needs_assistance" ${t.status === 'needs_assistance' ? 'selected' : ''}>🚨 Needs Assistance</option>
+              </select>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                <a href="/customer/menu.html?token=${t.qr_code_token}" target="_blank" class="btn btn-secondary btn-sm" title="Preview Customer Menu">
+                  Open ↗
+                </a>
+                <a href="${qrImg}" download="SmartDine_${t.table_number}.png" class="btn btn-secondary btn-sm" title="Download QR PNG for Printing">
+                  Download QR
+                </a>
+                <button class="btn btn-secondary btn-sm" onclick="regenerateQR(${t.id})" title="Issue new token and replace QR">
+                  Regenerate
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTable(${t.id})" title="Delete Table">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function changeTableStatus(tableId, newStatus) {
+      try {
+        await API.put(`/api/tables/${tableId}/status`, { status: newStatus });
+        showToast(`Table status changed to ${newStatus.toUpperCase()}`, "success");
+        loadTables();
+      } catch (err) {
+        showToast(err.message, "error");
+        loadTables();
+      }
+    }
+
+    function renderReservationsTable() {
+      const tbody = document.getElementById("reservations-tbody");
+      if (!tbody) return;
+
+      if (reservationsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No online bookings yet. Customers can reserve tables on the homepage!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = reservationsList.map(r => `
+        <tr>
+          <td><b style="color: var(--primary);">${r.booking_code}</b></td>
+          <td><b>${r.customer_name}</b></td>
+          <td>
+            <div>📞 ${r.customer_phone}</div>
+            ${r.customer_email ? `<div style="font-size: 0.75rem; color: var(--text-muted);">✉️ ${r.customer_email}</div>` : ''}
+          </td>
+          <td>${r.guests_count} Guests</td>
+          <td>
+            <div>📅 ${r.reservation_date}</div>
+            <div style="font-size: 0.8rem; color: var(--primary);">⏰ ${r.reservation_time}</div>
+          </td>
+          <td><b>${r.table_number || 'Unassigned'}</b></td>
+          <td><span class="badge badge-${r.status}">${r.status.toUpperCase()}</span></td>
+          <td>
+            <div style="display: flex; gap: 0.35rem;">
+              ${r.status === 'confirmed' ? `
+                <button class="btn btn-success btn-sm" onclick="updateReservationStatus(${r.id}, 'seated')">Seat Guest</button>
+                <button class="btn btn-danger btn-sm" onclick="updateReservationStatus(${r.id}, 'cancelled')">Cancel</button>
+              ` : `
+                <span style="font-size: 0.8rem; color: var(--text-muted);">-</span>
+              `}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateReservationStatus(resId, status) {
+      try {
+        await API.put(`/api/reservations/${resId}/status`, { status });
+        showToast(`Reservation marked as ${status.toUpperCase()}!`, "success");
+        await Promise.all([loadTables(), loadReservations()]);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function openAddTableModal() {
+      document.getElementById("add-table-modal").classList.add("active");
+    }
+
+    function closeAddTableModal() {
+      document.getElementById("add-table-modal").classList.remove("active");
+    }
+
+    async function submitAddTable() {
+      const number = document.getElementById("new-table-number").value.trim();
+      const capacity = parseInt(document.getElementById("new-table-capacity").value, 10) || 4;
+      const floor = document.getElementById("new-table-floor").value;
+
+      if (!number) {
+        showToast("Please enter a table number", "warning");
+        return;
+      }
+
+      try {
+        await API.post("/api/tables", {
+          table_number: number,
+          capacity: capacity,
+          floor: floor
+        });
+        showToast(`Table ${number} created with QR code!`, "success");
+        closeAddTableModal();
+        document.getElementById("new-table-number").value = "";
+        loadTables();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function regenerateQR(tableId) {
+      if (!confirm("Are you sure? Previous printed QR codes for this table will be invalidated.")) return;
+      try {
+        await API.post(`/api/tables/${tableId}/regenerate-qr`);
+        showToast("New QR code generated successfully!", "success");
+        loadTables();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteTable(tableId) {
+      if (!confirm("Are you sure you want to remove this table?")) return;
+      try {
+        await API.delete(`/api/tables/${tableId}`);
+        showToast("Table removed", "info");
+        loadTables();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initPage);
+  </script>
+</body>
+</html>

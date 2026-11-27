@@ -1,0 +1,225 @@
+/* ==========================================================================
+   SmartDine Kitchen Display System (KDS) Styles
+   High-Contrast Tablet & Display Interface
+   ========================================================================== */
+
+.kitchen-screen {
+  background-color: #0C0D10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.kds-header {
+  background-color: var(--bg-surface);
+  border-bottom: 2px solid var(--border-color);
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kds-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.kds-logo {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  padding: 0.35rem 0.75rem;
+  font-weight: 800;
+  border-radius: var(--radius-sm);
+  letter-spacing: 1px;
+}
+
+.kds-live-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.kds-stat-pill {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kds-clock {
+  font-family: monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* Tickets Grid */
+.kds-tickets-container {
+  padding: 1.5rem;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.kds-ticket {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-fast);
+}
+
+.kds-ticket.ticket-pending {
+  border-color: #F59E0B;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+}
+
+.kds-ticket.ticket-preparing {
+  border-color: var(--primary);
+}
+
+.kds-ticket.ticket-ready {
+  border-color: var(--purple);
+  opacity: 0.85;
+}
+
+.ticket-header {
+  padding: 0.85rem 1rem;
+  background-color: var(--bg-surface-elevated);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ticket-table-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.ticket-timer {
+  font-family: monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 102, 51, 0.15);
+  color: var(--primary);
+}
+.ticket-timer.urgent {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: var(--danger);
+  animation: pulseTimer 1.5s infinite;
+}
+
+@keyframes pulseTimer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.ticket-body {
+  padding: 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ticket-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-bottom: 1px dashed var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+.ticket-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ticket-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid transparent;
+}
+
+.ticket-item-row.item-ready {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.ticket-item-qty {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary);
+  min-width: 28px;
+}
+
+.ticket-item-info {
+  flex: 1;
+}
+
+.ticket-item-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.ticket-item-variant {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ticket-item-spice {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 0.15rem;
+}
+.spice-Mild { background: rgba(34, 197, 94, 0.2); color: #22C55E; }
+.spice-Medium { background: rgba(245, 158, 11, 0.2); color: #F59E0B; }
+.spice-Hot { background: rgba(255, 102, 51, 0.2); color: #FF6633; }
+.spice-Inferno { background: rgba(239, 68, 68, 0.3); color: #EF4444; }
+
+.ticket-item-addons {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.ticket-notes {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-left: 3px solid #F59E0B;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.8rem;
+  color: #FBBF24;
+}
+
+.ticket-footer {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: 0.5rem;
+}
